@@ -293,6 +293,135 @@
   .page-row { border: 1px solid var(--au-line); border-radius: var(--au-radius); padding: 16px; margin: 14px 0; background: #FFFDF8; }
   .page-row textarea { width: 100%; min-height: 110px; }
 </style>
+
+<style>
+  /* ============ Mobile web-app layer (2026-11-30, Jay's order) ============
+     Desktop design above stays EXACTLY as it is. Everything below applies
+     only to small screens (phones + small tablets, up to 900px):
+     iPhone-style bottom tab bar, More bottom-sheet, smooth iOS buttons,
+     and no button or card ever cut off on any screen width. */
+  .mobile-nav, .more-sheet-wrap { display: none; }
+
+  @media (max-width: 900px) {
+    html, body { overflow-x: hidden; }
+    body { -webkit-tap-highlight-color: transparent; font-size: 16px; }
+
+    /* top tab bar is replaced by the bottom web-app nav */
+    .tabs { display: none !important; }
+
+    /* content spacing: room for the bottom bar, nothing hidden behind it */
+    .wrap { padding-bottom: 118px; }
+    .card { padding: 18px 16px; border-radius: 16px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 21px; }
+    h3 { font-size: 18px; }
+    .topbar { gap: 8px; }
+    .topbar .btn { padding: 10px 16px; font-size: 14.5px; }
+
+    /* iPhone-style buttons: smooth, soft press, proper touch targets */
+    .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.16s ease, box-shadow 0.18s ease, opacity 0.18s ease, background 0.18s ease; }
+    .btn:active { transform: scale(0.965); }
+    .btn-small { min-height: 42px; padding: 9px 16px; }
+    .btn-order, .btn-upload, .eye-btn, .dash-range button { min-height: 38px; transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease; }
+    .btn-order:active, .btn-upload:active, .eye-btn:active, .dash-range button:active { transform: scale(0.95); }
+    .link-btn { min-height: 40px; }
+
+    /* nothing cut off: rows wrap, tables fit, long words break */
+    .prod-row { flex-wrap: wrap; gap: 10px; }
+    .prod-row .grow { flex: 1 1 160px; }
+    .prod-name, .help, .prod-meta, td { overflow-wrap: anywhere; }
+    .detail-row > div, .color-row > div { min-width: 0; flex: 1 1 150px; }
+    .media-box { flex-wrap: wrap; }
+    .media-preview-wrap { width: 84px; height: 84px; }
+    .media-content { min-width: 0; flex: 1 1 170px; }
+    .imgpick .grow { min-width: 0; flex: 1 1 180px; }
+    .imgpick img { width: 104px; height: 82px; }
+    #tab-orders .order { overflow-x: visible; }
+    #tab-orders .order table { min-width: 0; }
+    .order td, .form-item td { font-size: 14px; }
+    .form-item td:first-child { width: 104px; }
+    .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-card .stat-num { font-size: 24px; }
+    #tab-dashboard .chart { height: 170px; }
+    .chart .bar-val, .chart .bar-day, .chart .bar-orders { font-size: 9.5px; }
+    .hbar-label { width: 94px; font-size: 13px; }
+    .visual-stage iframe { height: 58vh; }
+    .gallery-card, .gallery-add-card { width: 82px; height: 82px; }
+    .login-box { margin-top: 3vh; }
+    .login-box .card { padding: 24px 20px; }
+
+    /* save bar sits above the bottom nav, never behind it */
+    .save-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+
+    /* media library becomes an iOS bottom sheet */
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal-box { max-width: none; width: 100%; border-radius: 20px 20px 0 0; max-height: 88vh; }
+
+    /* ---- bottom tab bar (iOS style, frosted glass) ---- */
+    .mobile-nav {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255,255,255,0.86); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-top: 1px solid rgba(27,26,52,0.10);
+      box-shadow: 0 -6px 24px rgba(27,26,52,0.08);
+    }
+    .mobile-nav button {
+      flex: 1 1 0; min-width: 0; border: none; background: none; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 5px 2px 3px; border-radius: 12px; color: #8A8171;
+      font-size: 10.5px; font-weight: 600; line-height: 1.1;
+      transition: color 0.16s ease, transform 0.14s ease, background 0.16s ease;
+    }
+    .mobile-nav button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .mobile-nav button:active { transform: scale(0.92); }
+    .mobile-nav button.on { color: var(--au-navy); }
+    .mobile-nav button.on svg { stroke: var(--au-gold); }
+
+    /* ---- More bottom sheet ---- */
+    .more-sheet-wrap { position: fixed; inset: 0; z-index: 95; }
+    .more-sheet-wrap.open { display: block; }
+    .more-backdrop { position: absolute; inset: 0; background: rgba(27,26,52,0.45); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: auFadeIn 0.2s ease; }
+    .more-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: var(--au-cream); border-radius: 22px 22px 0 0;
+      padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -18px 50px rgba(27,26,52,0.28);
+      animation: auSheetUp 0.28s cubic-bezier(0.32, 0.72, 0.24, 1);
+      max-height: 82vh; overflow-y: auto;
+    }
+    .more-grabber { width: 42px; height: 5px; border-radius: 99px; background: #D8CDB4; margin: 2px auto 10px; }
+    .more-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+    .more-head b { font-family: var(--au-font-head); font-size: 19px; color: var(--au-navy); }
+    .more-close { border: none; background: #EFE7D8; color: var(--au-navy); width: 34px; height: 34px; border-radius: 50%; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.14s ease; }
+    .more-close:active { transform: scale(0.92); }
+    .more-item {
+      width: 100%; display: flex; align-items: center; gap: 13px; text-align: left;
+      border: none; background: #FFF; cursor: pointer; font-family: inherit;
+      padding: 14px 15px; margin: 0 0 9px; border-radius: 14px;
+      font-size: 16px; font-weight: 600; color: var(--au-navy);
+      box-shadow: 0 1px 4px rgba(27,26,52,0.06);
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .more-item:active { transform: scale(0.985); background: #FBF3DF; }
+    .more-item svg { width: 23px; height: 23px; stroke: var(--au-gold); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .more-item .chev { margin-left: auto; color: #B9AE97; font-size: 18px; }
+    .more-item.on { background: var(--au-navy); color: #FFF; }
+    .more-item.on svg { stroke: var(--au-gold); }
+    .more-item.on .chev { color: rgba(255,255,255,0.6); }
+    @keyframes auSheetUp { from { transform: translateY(48px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes auFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  /* layout overrides that must beat the sidebar rules above */
+  @supports selector(:has(*)) {
+    @media (max-width: 900px) {
+      body:has(#mainView:not(.hidden)) .wrap,
+      body:has(#mainView:not(.hidden)) .wrap.wide { padding: 0 14px 118px; max-width: 920px; }
+      body:has(#mainView:not(.hidden)) .topbar { position: sticky; top: 0; }
+    }
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -988,6 +1117,62 @@
       </div>
     </div>
 
+    <!-- ================= MOBILE WEB-APP NAV (small screens only) ================= -->
+    <nav class="mobile-nav" id="mobileNav" aria-label="Shop sections">
+      <button type="button" data-go="dashboard" class="on">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" data-go="products">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 20.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        <span>Products</span>
+      </button>
+      <button type="button" data-go="orders">
+        <svg viewBox="0 0 24 24"><path d="M6 2.5h12V21l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21V2.5Z"/><path d="M9 7.5h6M9 11h6M9 14.5h4"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" data-go="visual">
+        <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <span>Visual</span>
+      </button>
+      <button type="button" id="moreBtn">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <div class="more-sheet-wrap" id="moreSheetWrap">
+      <div class="more-backdrop" id="moreBackdrop"></div>
+      <div class="more-sheet" role="dialog" aria-label="More shop sections">
+        <div class="more-grabber"></div>
+        <div class="more-head"><b>More sections</b><button type="button" class="more-close" id="moreClose" aria-label="Close">✕</button></div>
+        <button type="button" class="more-item" data-go="coupons">
+          <svg viewBox="0 0 24 24"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5L3.5 12.5Z"/><circle cx="8" cy="8" r="1.6"/></svg>
+          Coupons &amp; Discounts <span class="chev">›</span>
+        </button>
+        <button type="button" class="more-item" data-go="look">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="16" cy="15" r="1.3"/><path d="M12 21c4 0 2-4 5.5-4"/></svg>
+          Shop Look <span class="chev">›</span>
+        </button>
+        <button type="button" class="more-item" data-go="writing">
+          <svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/><path d="M14.5 5.5l3 3"/></svg>
+          Homepage Writing <span class="chev">›</span>
+        </button>
+        <button type="button" class="more-item" data-go="sections">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="6"/><circle cx="16.5" cy="12" r="3.4"/></svg>
+          Homepage Parts On/Off <span class="chev">›</span>
+        </button>
+        <button type="button" class="more-item" data-go="pages">
+          <svg viewBox="0 0 24 24"><path d="M6 2.5h8L19 7v14.5H6v-19Z"/><path d="M14 2.5V7h5"/><path d="M9 12h6M9 15.5h6"/></svg>
+          Pages <span class="chev">›</span>
+        </button>
+        <button type="button" class="more-item" data-go="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+          Settings <span class="chev">›</span>
+        </button>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1008,5 +1193,40 @@
 </div>
 
 <script src="admin.js?v=20261123_9"></script>
+<script>
+/* Mobile web-app nav wiring (small screens only; desktop untouched).
+   Reuses the existing switchTab() from admin.js so behaviour is identical. */
+(function () {
+  var nav = document.getElementById('mobileNav');
+  var sheetWrap = document.getElementById('moreSheetWrap');
+  if (!nav || !sheetWrap) return;
+  var moreBtn = document.getElementById('moreBtn');
+  var moreTabs = ['coupons', 'look', 'writing', 'sections', 'pages', 'settings'];
+
+  function syncNav() {
+    var on = document.querySelector('.tab.on');
+    var name = on ? on.dataset.tab : 'dashboard';
+    nav.querySelectorAll('[data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === name); });
+    if (moreBtn) moreBtn.classList.toggle('on', moreTabs.indexOf(name) > -1);
+    sheetWrap.querySelectorAll('[data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === name); });
+  }
+  function openSheet() { sheetWrap.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function closeSheet() { sheetWrap.classList.remove('open'); document.body.style.overflow = ''; }
+  function go(name) {
+    if (typeof switchTab === 'function') switchTab(name);
+    syncNav();
+    closeSheet();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  nav.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  sheetWrap.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  if (moreBtn) moreBtn.addEventListener('click', openSheet);
+  document.getElementById('moreBackdrop').addEventListener('click', closeSheet);
+  document.getElementById('moreClose').addEventListener('click', closeSheet);
+  document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { setTimeout(syncNav, 0); }); });
+  syncNav();
+})();
+</script>
 </body>
 </html>
