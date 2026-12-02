@@ -329,6 +329,7 @@
 <p>Voor een bezoeker op een smartphone op een 4G-verbinding voelt zeven seconden als een eeuwigheid. De klant vraagt zich af of de site wel betrouwbaar is, tikt op het kruisje en koopt hetzelfde product bij een concurrent. Niemand stuurt een e-mail om te zeggen: <em>"Hey, je kassa laadt traag."</em> Ze vertrekken gewoon geruisloos.</p>
 
 <p>In dit artikel ontleden we de <strong>7 meest voorkomende technische bottlenecks</strong> die een WooCommerce checkout vertragen in Nederland en België, en hoe we deze structureel oplossen.</p>
+<p>Wil je dit niet zelf uitzoeken? Dan kan ik je <a href="/diensten/woocommerce-checkout-traag/" style="font-weight:700;text-decoration:underline">checkout traag fixen</a> voor een vaste prijs, met betaling bij oplevering.</p>
 
 <hr>
 
