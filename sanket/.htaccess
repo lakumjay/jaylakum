@@ -1,0 +1,27 @@
+# Sanket Tuition Classes - sanket.jaylakum.com
+# Sirf is subdomain folder ke liye hai, main site ya school sites ki .htaccess ko chhedta nahi.
+
+DirectoryIndex index.php
+
+# Folder listing band
+Options -Indexes
+
+# Sensitive files par direct access band
+<FilesMatch "^(config\.local\.php|config\.example\.php|config\.php|schema\.sql|install\.lock|\.env)$">
+    Require all denied
+</FilesMatch>
+
+# uploads folder me PHP chalana band (upload hua code execute na ho)
+RewriteEngine On
+RewriteRule ^uploads/.*\.(php|phtml|phar|cgi|pl)$ - [F,L]
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# PHP settings (shared hosting safe)
+php_value upload_max_filesize 20M
+php_value post_max_size 20M
