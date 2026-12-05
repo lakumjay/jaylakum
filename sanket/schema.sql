@@ -711,6 +711,7 @@ CREATE TABLE IF NOT EXISTS seat_assignments (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   tenant_id INT UNSIGNED NOT NULL,
   bench_id INT UNSIGNED NOT NULL,
+  seat_no INT NOT NULL DEFAULT 1,
   student_id INT UNSIGNED NOT NULL,
   batch_id INT UNSIGNED NULL,
   assign_date DATE NOT NULL,
@@ -719,7 +720,7 @@ CREATE TABLE IF NOT EXISTS seat_assignments (
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY uq_seat_student (tenant_id, student_id, assign_date, session),
-  UNIQUE KEY uq_seat_bench (tenant_id, bench_id, assign_date, session),
+  UNIQUE KEY uq_seat_bench (tenant_id, bench_id, seat_no, assign_date, session),
   FOREIGN KEY (bench_id) REFERENCES benches(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
