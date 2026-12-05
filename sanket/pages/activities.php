@@ -84,19 +84,25 @@ function pageSeating(): void {
         $benches = q('SELECT * FROM benches WHERE room_id=? AND tenant_id=? AND is_active=1 AND deleted_at IS NULL ORDER BY row_no, col_no', [$roomId, $tid]);
         $students = q('SELECT * FROM students WHERE batch_id=? AND tenant_id=? AND status="active" AND deleted_at IS NULL ORDER BY full_name', [$batchId, $tid]);
         $seats = 0; foreach ($benches as $b) $seats += (int)$b['seats'];
-        // One student = one seat: each bench row here is one seat slot (seats_per_bench slots per bench).
+        // One student = one seat: each bench has `seats` numbered seat slots.
+        // Slots are [bench_id, seat_no] pairs so two students on one bench
+        // never collide on the (bench, seat_no, date, session) unique key.
         $slots = [];
-        foreach ($benches as $b) for ($i = 0; $i < (int)$b['seats']; $i++) $slots[] = $b['id'];
+        foreach ($benches as $b) for ($i = 1; $i <= (int)$b['seats']; $i++) $slots[] = [$b['id'], $i];
         if (count($students) > count($slots)) {
             flash('error', 'Students (' . count($students) . ') are more than seats (' . count($slots) . '). Add benches or split the batch before saving.');
         } else {
             if ($rule === 'random') shuffle($students);
             elseif ($rule === 'girlboy') { usort($students, fn($a, $b) => strcmp($a['gender'], $b['gender'])); }
-            execSql('DELETE FROM seat_assignments WHERE tenant_id=? AND batch_id=? AND assign_date=? AND session=?', [$tid, $batchId, $date, $session]);
-            foreach ($students as $i => $s) {
-                execSql('INSERT INTO seat_assignments (tenant_id, bench_id, student_id, batch_id, assign_date, session, created_by) VALUES (?,?,?,?,?,?,?)',
-                    [$tid, $slots[$i], $s['id'], $batchId, $date, $session, currentUser()['id']]);
-            }
+            db()->beginTransaction();
+            try {
+                execSql('DELETE FROM seat_assignments WHERE tenant_id=? AND batch_id=? AND assign_date=? AND session=?', [$tid, $batchId, $date, $session]);
+                foreach ($students as $i => $s) {
+                    execSql('INSERT INTO seat_assignments (tenant_id, bench_id, seat_no, student_id, batch_id, assign_date, session, created_by) VALUES (?,?,?,?,?,?,?,?)',
+                        [$tid, $slots[$i][0], $slots[$i][1], $s['id'], $batchId, $date, $session, currentUser()['id']]);
+                }
+                db()->commit();
+            } catch (Throwable $ex) { db()->rollBack(); flash('error', 'Seating failed: ' . $ex->getMessage()); header('Location: ?page=seating&room_id=' . $roomId . '&batch_id=' . $batchId . '&date=' . $date . '&session=' . $session); exit; }
             logActivity('assign', 'seat_assignments', null, 'Auto seating: batch ' . $batchId . ', ' . count($students) . ' students, rule ' . $rule);
             flash('success', 'Seating assigned: ' . count($students) . ' students on ' . count($slots) . ' seats.');
         }
@@ -115,8 +121,8 @@ function pageSeating(): void {
         echo '<div class="card" style="margin-top:16px"><h2>Seating chart — ' . e($room['name'] ?? '') . ' · ' . ddmmyyyy($date) . '</h2>';
         if (!$assign) echo '<p class="muted">No seats assigned yet for this date/session.</p>';
         else {
-            echo '<div class="tablewrap"><table><thead><tr><th>Bench</th><th>Student</th></tr></thead><tbody>';
-            foreach ($assign as $a) echo '<tr><td>' . e($a['bench_no']) . '</td><td>' . e($a['full_name']) . '</td></tr>';
+            echo '<div class="tablewrap"><table><thead><tr><th>Bench</th><th>Seat</th><th>Student</th></tr></thead><tbody>';
+            foreach ($assign as $a) echo '<tr><td>' . e($a['bench_no']) . '</td><td>' . (int)($a['seat_no'] ?? 1) . '</td><td>' . e($a['full_name']) . '</td></tr>';
             echo '</tbody></table></div>';
         }
         echo '<form method="post" style="margin-top:12px">' . csrfField() . '
