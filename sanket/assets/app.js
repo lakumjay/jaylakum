@@ -83,7 +83,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
 // saved data are never changed.
 (function () {
   var exact = {
-    'Dashboard':'Home · Aaj ka kaam','Student Attendance':'Attendance lagao','Staff Attendance':'Teacher attendance',
+    'Dashboard':'Home','Student Attendance':'Attendance lagao','Staff Attendance':'Teacher attendance',
     'Classes & Subjects':'Class aur subjects','Batches':'Batch aur time','Rooms & Benches':'Room aur bench',
     'New Admissions':'Naya admission','Staff & Teachers':'Teachers aur staff','Who Can Use What':'Kaun kya dekh sakta hai',
     'Fees':'Fees lo','Fee Amounts':'Fees kitni hai','Payments & Receipts':'Receipts · Rasid','Staff Salary':'Staff ki salary',
