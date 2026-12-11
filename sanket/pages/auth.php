@@ -67,7 +67,7 @@ function pageLogin(): void {
         <button class="btn btn-primary" style="width:100%;justify-content:center">Login</button></form>
         <p style="text-align:center;margin-top:12px"><a href="?page=forgot">Forgot password?</a></p>
         <p class="muted small" style="text-align:center">Use the login ID and password given by your class.</p>
-    </div></div><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
+    </div></div><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
 }
 
 // Logout: destroy the session and go back to login.
@@ -123,7 +123,7 @@ function pageForgot(): void {
         <div class="field"><label>OTP (6 digit) *</label><input name="otp" maxlength="6" required></div>
         <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" required minlength="8"></div>
         <button class="btn btn-primary">Reset password</button></form>
-        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
+        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
 }
 
 function pageProfile(): void {
