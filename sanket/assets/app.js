@@ -460,3 +460,25 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
   }
   ReactDOM.createRoot(document.getElementById('react-shell')).render(e(SpaShell));
 })();
+
+// Staff salary type: the one rate field says exactly what it means.
+(function () {
+  var words = {
+    hourly: ['Hourly rate (Rs per hour) *', function (r) { return 'Per Hour: Rs ' + r + ' for every check in/out hour.'; }],
+    daily: ['Full day rate (Rs per day) *', function (r) { return 'Per Day: Rs ' + r + ' full day, Rs ' + (r / 2) + ' half day.'; }],
+    monthly: ['Monthly salary (Rs per month) *', function (r) { return 'Monthly: fixed Rs ' + r + ' every month.'; }],
+    lecture: ['Lecture rate (Rs) *', function (r) { return 'Per Lecture: Rs ' + r + '.'; }]
+  };
+  function update(box) {
+    if (!box) return;
+    var picked = box.querySelector('input[name="salary_type"]:checked');
+    var rate = box.querySelector('input[name="rate"]');
+    var label = box.querySelector('[data-salary-rate-label]');
+    var summary = box.querySelector('[data-salary-summary]');
+    if (!picked || !words[picked.value]) return;
+    if (label) label.textContent = words[picked.value][0];
+    if (summary) summary.textContent = Number(rate.value) > 0 ? words[picked.value][1](Number(rate.value)) : 'Now enter the amount.';
+  }
+  document.addEventListener('change', function (e) { if (e.target.name === 'salary_type') update(e.target.closest('.salary-box')); });
+  document.addEventListener('input', function (e) { if (e.target.name === 'rate') update(e.target.closest('.salary-box')); });
+})();
