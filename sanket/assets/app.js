@@ -74,6 +74,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
       if (side && side.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('.iconbtn')) side.classList.remove('open');
     });
   }
+  window.sanketEnhanceForms = ready;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 
@@ -210,5 +211,94 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
       el.addEventListener('change', function () { el.setCustomValidity(''); });
     });
   }
+  window.sanketSimpleLanguage = ready;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+
+
+// React SPA shell, honestly scoped: React controls in-app navigation and the
+// loading bar. PHP still renders each page and owns login, database and all
+// saves. Safe GET pages load without a full refresh; POST saves, print pages,
+// downloads, logout and data-changing GET actions keep normal navigation.
+(function () {
+  if (!window.React || !window.ReactDOM || !document.querySelector('.content')) return;
+  var e = React.createElement;
+  function SpaShell() {
+    var state = React.useState(false), loading = state[0], setLoading = state[1];
+    React.useEffect(function () {
+      var current = 0;
+      function pageOf(url) { return new URL(url, location.href).searchParams.get('page') || 'dashboard'; }
+      function safe(url) {
+        var u;
+        try { u = new URL(url, location.href); } catch (err) { return false; }
+        if (u.origin !== location.origin || u.pathname !== location.pathname) return false;
+        if (!u.searchParams.get('page') || u.searchParams.get('export')) return false;
+        if (['logout','login','forgot'].indexOf(u.searchParams.get('page')) >= 0) return false;
+        if (['delete','generate','publish','unpublish','read','receipt','slip','marksheet','idcard','print'].indexOf(u.searchParams.get('action') || '') >= 0) return false;
+        return true;
+      }
+      function markActive(url) {
+        var page = pageOf(url);
+        document.querySelectorAll('.navitem,.bottomnav a,.drawer-body a').forEach(function (a) {
+          var href = a.getAttribute('href') || '';
+          a.classList.toggle('active', href.indexOf('?page=') === 0 && pageOf(href) === page);
+        });
+      }
+      function load(url, push) {
+        var ticket = ++current;
+        setLoading(true);
+        return fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'SanketReactShell' } })
+          .then(function (r) { if (!r.ok) throw new Error('load'); return r.text(); })
+          .then(function (html) {
+            if (ticket !== current) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var next = doc.querySelector('.content'), here = document.querySelector('.content');
+            if (!next || !here) { location.href = url; return; }
+            here.replaceWith(next);
+            document.title = doc.title;
+            var title = document.querySelector('.crumb strong'), nextTitle = doc.querySelector('.crumb strong');
+            if (title && nextTitle) title.textContent = nextTitle.textContent;
+            if (push) history.pushState({ sanket: true }, '', url);
+            markActive(url);
+            closeMore();
+            var side = document.getElementById('sidebar'); if (side) side.classList.remove('open');
+            var q = document.getElementById('quickmenu'); if (q) q.hidden = true;
+            if (window.sanketEnhanceForms) window.sanketEnhanceForms();
+            if (window.sanketSimpleLanguage) window.sanketSimpleLanguage();
+            attCount();
+            window.scrollTo(0, 0);
+          })
+          .catch(function () { if (ticket === current) location.href = url; })
+          .finally(function () { if (ticket === current) setLoading(false); });
+      }
+      window.sanketNavigate = function (url) { return load(url, true); };
+      function onClick(ev) {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        var a = ev.target.closest('a[href]');
+        if (!a || a.target || a.hasAttribute('download') || a.getAttribute('onclick')) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || !safe(href)) return;
+        ev.preventDefault(); load(a.href, true);
+      }
+      function onSubmit(ev) {
+        var form = ev.target;
+        if ((form.method || 'get').toLowerCase() !== 'get') return; // saves stay normal PHP POST
+        var url = new URL(form.action || location.href, location.href);
+        url.search = new URLSearchParams(new FormData(form)).toString();
+        if (!safe(url.href)) return;
+        ev.preventDefault(); load(url.href, true);
+      }
+      function onPop() { if (safe(location.href)) load(location.href, false); else location.reload(); }
+      document.addEventListener('click', onClick);
+      document.addEventListener('submit', onSubmit);
+      window.addEventListener('popstate', onPop);
+      return function () {
+        document.removeEventListener('click', onClick);
+        document.removeEventListener('submit', onSubmit);
+        window.removeEventListener('popstate', onPop);
+      };
+    }, []);
+    return e('div', { className: 'react-loading' + (loading ? ' show' : ''), 'aria-hidden': 'true' }, e('span'));
+  }
+  ReactDOM.createRoot(document.getElementById('react-shell')).render(e(SpaShell));
 })();
