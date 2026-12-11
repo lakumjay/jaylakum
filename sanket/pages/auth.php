@@ -59,7 +59,7 @@ function pageLogin(): void {
         }
     }
     renderHead('Login');
-    echo '<div class="loginwrap"><div class="card logincard"><div style="text-align:center;margin-bottom:16px"><div class="logo" style="width:56px;height:56px;border-radius:16px;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:26px">S</div><h1 style="margin-top:10px">Sanket Tuition Classes</h1><p class="muted">Your tuition class, made simple</p></div>';
+    echo '<div class="loginwrap"><div class="card logincard"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><label class="lang-switch" title="Language"><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label></div><div style="text-align:center;margin-bottom:16px"><div class="logo" style="width:56px;height:56px;border-radius:16px;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:26px">S</div><h1 style="margin-top:10px">Sanket Tuition Classes</h1><p class="muted">Your tuition class, made simple</p></div>';
     if ($err) echo '<div class="alert alert-error">' . e($err) . '</div>';
     echo '<form method="post">
         <div class="field"><label>Email / Login ID <span class="req">*</span></label><input name="login_id" placeholder="Your email or login ID" autocomplete="username" required></div>
@@ -67,7 +67,7 @@ function pageLogin(): void {
         <button class="btn btn-primary" style="width:100%;justify-content:center">Login</button></form>
         <p style="text-align:center;margin-top:12px"><a href="?page=forgot">Forgot password?</a></p>
         <p class="muted small" style="text-align:center">Use the login ID and password given by your class.</p>
-    </div></div></body></html>';
+    </div></div><script src="assets/i18n.js?v=20261211h"></script><script src="assets/app.js?v=20261211h"></script></body></html>';
 }
 
 // Logout: destroy the session and go back to login.
@@ -111,7 +111,7 @@ function pageForgot(): void {
         }
     }
     renderHead('Forgot password');
-    echo '<div class="loginwrap"><div class="card logincard"><h1>Forgot password</h1><p class="muted">Email / login ID se OTP milega. (Demo: OTP screen par dikhay che, SMS gateway haju jodvano baki che.)</p>';
+    echo '<div class="loginwrap"><div class="card logincard"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><label class="lang-switch" title="Language"><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label></div><h1>Forgot password</h1><p class="muted">An OTP will be issued for your email or login ID. Demo mode shows the OTP on screen until an SMS gateway is connected.</p>';
     if ($msg) echo '<div class="alert alert-info">' . e($msg) . '</div>';
     if ($demoOtp) echo '<div class="alert alert-success">DEMO OTP: <strong>' . e($demoOtp) . '</strong> (valid 5 minutes)</div>';
     echo '<form method="post" action="?page=forgot&step=request">
@@ -123,7 +123,7 @@ function pageForgot(): void {
         <div class="field"><label>OTP (6 digit) *</label><input name="otp" maxlength="6" required></div>
         <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" required minlength="8"></div>
         <button class="btn btn-primary">Reset password</button></form>
-        <p><a href="?page=login">← Back to login</a></p></div></div></body></html>';
+        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211h"></script><script src="assets/app.js?v=20261211h"></script></body></html>';
 }
 
 function pageProfile(): void {
