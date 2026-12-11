@@ -112,7 +112,7 @@ function renderHead(string $title): void {
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211">
+<link rel="stylesheet" href="assets/style.css?v=20261211b">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -162,9 +162,9 @@ function renderLayout(string $title, string $page, callable $body): void {
         <a href="?page=students"' . ($page === 'students' ? ' class="active"' : '') . '>🎓<span>Students</span></a>
         <a href="?page=attendance"' . ($page === 'attendance' ? ' class="active"' : '') . '>✅<span>Attendance</span></a>
         <a href="?page=fees"' . ($page === 'fees' ? ' class="active"' : '') . '>💰<span>Fees</span></a>
-        <a href="#" onclick="openMore(event)">⋯<span>More</span></a>
+        <a href="#" id="morebtn" onclick="openMore(event)">⋯<span>More</span></a>
     </nav>';
-    echo '<div class="drawer" id="moredrawer" hidden><div class="drawer-head"><strong>Everything</strong><button onclick="closeMore()">✕</button></div><div class="drawer-body">';
+    echo '<div class="drawer" id="moredrawer" hidden><div class="drawer-head"><strong>Everything</strong><button type="button" aria-label="Close menu" onclick="closeMore()">✕</button></div><div class="drawer-body">';
     foreach ($groups as $gname => $items) {
         echo '<h4>' . e($gname) . '</h4>';
         foreach ($items as [$slug, $label, $icon, $perm]) {
@@ -173,7 +173,7 @@ function renderLayout(string $title, string $page, callable $body): void {
     }
     echo '</div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>Internet is off. You can look, but fees and marks will save only when internet is back.</div>';
-    echo '<script src="assets/app.js?v=20261211"></script></body></html>';
+    echo '<script src="assets/app.js?v=20261211b"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
