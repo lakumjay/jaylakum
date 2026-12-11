@@ -4,6 +4,7 @@
 require __DIR__ . '/app/bootstrap.php';
 require __DIR__ . '/app/layout.php';
 require __DIR__ . '/app/crud.php';
+require __DIR__ . '/app/export.php';
 
 require __DIR__ . '/pages/auth.php';
 require __DIR__ . '/pages/dashboard.php';
