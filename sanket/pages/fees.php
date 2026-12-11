@@ -134,23 +134,57 @@ function pageFees(): void {
         return;
     }
     requirePerm('fees.view');
-    $filter = $_GET['filter'] ?? '';
+    [$from, $to] = dateRangeParams();
+    $search = trim((string)($_GET['q'] ?? ''));
+    // Old ?filter=overdue links keep working.
+    $status = (string)($_GET['status'] ?? (($_GET['filter'] ?? '') === 'overdue' ? 'overdue' : ''));
+    if (!in_array($status, ['pending', 'partial', 'paid', 'overdue'], true)) $status = '';
     $sid = (int)($_GET['student_id'] ?? 0);
     $where = 'sf.deleted_at IS NULL AND sf.tenant_id=?'; $params = [$tid];
-    if ($filter === 'overdue') { $where .= ' AND sf.status IN ("pending","partial") AND sf.due_date < CURDATE()'; }
+    if ($from) { $where .= ' AND sf.due_date >= ?'; $params[] = $from; }
+    if ($to) { $where .= ' AND sf.due_date <= ?'; $params[] = $to; }
+    if ($status === 'overdue') { $where .= ' AND sf.status IN ("pending","partial") AND sf.due_date < ?'; $params[] = date('Y-m-d'); }
+    elseif ($status) { $where .= ' AND sf.status = ?'; $params[] = $status; }
     if ($sid) { $where .= ' AND sf.student_id=?'; $params[] = $sid; }
-    $rows = q('SELECT sf.*, s.full_name, s.admission_no, fp.name AS plan_name FROM student_fees sf JOIN students s ON s.id=sf.student_id LEFT JOIN fee_plans fp ON fp.id=sf.fee_plan_id WHERE ' . $where . ' ORDER BY sf.due_date DESC LIMIT 60', $params);
+    if ($search !== '') { $where .= ' AND (s.full_name LIKE ? OR s.admission_no LIKE ? OR fp.name LIKE ?)'; array_push($params, "%$search%", "%$search%", "%$search%"); }
+    $rows = q('SELECT sf.*, s.full_name, s.admission_no, fp.name AS plan_name FROM student_fees sf JOIN students s ON s.id=sf.student_id AND s.tenant_id=sf.tenant_id LEFT JOIN fee_plans fp ON fp.id=sf.fee_plan_id WHERE ' . $where . ' ORDER BY sf.due_date DESC, sf.id DESC', $params);
+    $amountTotal = 0.0; $paidTotal = 0.0; $pendingTotal = 0.0;
+    $exportRows = [];
+    foreach ($rows as $r) {
+        $pend = (float)$r['amount'] - (float)$r['paid_amount'] - (float)$r['discount'] + (float)$r['late_fee'];
+        $amountTotal += (float)$r['amount']; $paidTotal += (float)$r['paid_amount']; $pendingTotal += $pend;
+        $exportRows[] = [$r['full_name'], $r['admission_no'], $r['plan_name'] ?: '-', (int)$r['installment_no'], (float)$r['amount'],
+            (float)$r['discount'], (float)$r['late_fee'], (float)$r['paid_amount'], $pend, ddmmyyyy($r['due_date']),
+            $r['status'] === 'partial' ? 'Partially Paid' : ucfirst($r['status'])];
+    }
+    $range = dateRangeLabel($from, $to);
+    $subtitle = 'Due dates: ' . $range . ($status ? ' · ' . ucfirst($status) : '') . ($search !== '' ? ' · Search: ' . $search : '')
+        . ' · ' . count($rows) . ' instalments · Paid ' . money($paidTotal) . ' · Pending ' . money($pendingTotal);
+    handleListExport('Fees', $subtitle, ['Student', 'Admission No', 'Plan', 'Instalment', 'Amount (Rs)', 'Discount (Rs)', 'Late Fee (Rs)', 'Paid (Rs)', 'Pending (Rs)', 'Due Date', 'Status'],
+        $exportRows, ['Total', '', '', '', $amountTotal, '', '', $paidTotal, $pendingTotal, '', ''], 'sanket-fees');
+
+    $keep = ['q' => $search, 'status' => $status, 'student_id' => $sid ?: ''];
     echo '<div class="pagehead"><div><h1>Fees</h1><p class="muted">Installments, due dates, collection and receipts.</p></div><div><a class="btn" href="?page=fees&action=reminders">Fee Reminders</a> <a class="btn" href="?page=fee_plans">Fee Plans</a> <a class="btn" href="?page=payments">Payments</a></div></div>';
-    if (!$rows) { echo emptyState('No fee records yet. Assign a fee plan when admitting a student.'); return; }
+    echo datePresetChips('fees', $keep, $from, $to);
+    echo '<form class="filters filter-bar" method="get"><input type="hidden" name="page" value="fees">'
+        . ($sid ? '<input type="hidden" name="student_id" value="' . $sid . '">' : '')
+        . dateFilterFields($from, $to, 'Due from', 'Due to')
+        . selectFilter('status', 'Status', ['' => 'All status', 'pending' => 'Pending', 'partial' => 'Partially Paid', 'paid' => 'Paid', 'overdue' => 'Overdue'], $status)
+        . filterField('Search', '<input name="q" placeholder="Student, admission no or plan" value="' . e($search) . '">')
+        . '<button class="btn btn-primary">Show</button><a class="btn" href="?page=fees">Clear Filter</a></form>';
+    echo summaryStrip(['Due Dates' => $range, 'Instalments' => count($rows), 'Paid' => money($paidTotal), 'Pending' => money($pendingTotal)]);
+    echo exportButtons('fees', array_merge($keep, ['from' => $from, 'to' => $to]));
+    if (!$rows) { echo emptyState('No fees for this filter. Change the dates or clear the filter.'); return; }
     echo '<div class="tablewrap"><table><thead><tr><th>Student</th><th>Plan</th><th>Inst.</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         $pend = (float)$r['amount'] - (float)$r['paid_amount'] - (float)$r['discount'] + (float)$r['late_fee'];
-        echo '<tr><td>' . e($r['full_name']) . '<br><span class="muted small">' . e($r['admission_no']) . '</span></td><td>' . e($r['plan_name'] ?? '-') . '</td><td>' . (int)$r['installment_no'] . '</td><td>' . money((float)$r['amount']) . '</td><td>' . money((float)$r['paid_amount']) . '</td><td>' . money($pend) . '</td><td>' . ddmmyyyy($r['due_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print">';
+        echo '<tr><td>' . e($r['full_name']) . '<br><span class="muted small">' . e($r['admission_no']) . '</span></td><td>' . e($r['plan_name'] ?? '-') . '</td><td>' . (int)$r['installment_no'] . '</td><td class="nowrap">' . money((float)$r['amount']) . '</td><td class="nowrap">' . money((float)$r['paid_amount']) . '</td><td class="nowrap">' . money($pend) . '</td><td class="nowrap">' . ddmmyyyy($r['due_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print">';
         if (can('fees.create') && $r['status'] !== 'paid') echo '<a class="btn btn-sm btn-primary" href="?page=fees&action=collect&id=' . (int)$r['id'] . '">Collect</a>';
         echo '</td></tr>';
     }
-    echo '</tbody></table></div>';
+    echo '</tbody><tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="nowrap"><strong>' . money($amountTotal) . '</strong></td><td class="nowrap"><strong>' . money($paidTotal) . '</strong></td><td class="nowrap"><strong>' . money($pendingTotal) . '</strong></td><td colspan="3"></td></tr></tfoot></table></div>';
 }
+
 
 function pagePayments(): void {
     $action = $_GET['action'] ?? 'list';
@@ -200,14 +234,43 @@ function pagePayments(): void {
         return;
     }
     requirePerm('fees.view');
-    $rows = q('SELECT p.*, s.full_name, s.admission_no FROM payments p JOIN students s ON s.id=p.student_id WHERE p.tenant_id=? AND p.deleted_at IS NULL ORDER BY p.pay_date DESC, p.id DESC LIMIT 60', [$tid]);
-    echo '<div class="pagehead"><div><h1>Payments & Receipts</h1><p class="muted">Every payment has a unique receipt number.</p></div></div>';
-    if (!$rows) { echo emptyState('No payments yet.'); return; }
+    [$from, $to] = dateRangeParams();
+    $search = trim((string)($_GET['q'] ?? ''));
+    $mode = in_array($_GET['mode'] ?? '', ['cash', 'upi', 'bank', 'cheque'], true) ? $_GET['mode'] : '';
+    $status = in_array($_GET['status'] ?? '', ['paid', 'cancelled'], true) ? $_GET['status'] : '';
+    $where = 'p.tenant_id=? AND p.deleted_at IS NULL'; $params = [$tid];
+    if ($from) { $where .= ' AND p.pay_date >= ?'; $params[] = $from; }
+    if ($to) { $where .= ' AND p.pay_date <= ?'; $params[] = $to; }
+    if ($mode) { $where .= ' AND p.mode = ?'; $params[] = $mode; }
+    if ($status) { $where .= ' AND p.status = ?'; $params[] = $status; }
+    if ($search !== '') { $where .= ' AND (s.full_name LIKE ? OR s.admission_no LIKE ? OR p.receipt_no LIKE ? OR p.reference_no LIKE ?)'; array_push($params, "%$search%", "%$search%", "%$search%", "%$search%"); }
+    $rows = q('SELECT p.*, s.full_name, s.admission_no FROM payments p JOIN students s ON s.id=p.student_id AND s.tenant_id=p.tenant_id WHERE ' . $where . ' ORDER BY p.pay_date DESC, p.id DESC', $params);
+    // Cancelled receipts stay visible for audit, but never count in collection.
+    $received = 0.0; foreach ($rows as $r) if ($r['status'] === 'paid') $received += (float)$r['amount'];
+    $range = dateRangeLabel($from, $to);
+    $subtitle = $range . ($mode ? ' · ' . strtoupper($mode) : '') . ($status ? ' · ' . ucfirst($status) : '') . ($search !== '' ? ' · Search: ' . $search : '')
+        . ' · ' . count($rows) . ' receipts · Received ' . money($received) . ' (cancelled not counted)';
+    handleListExport('Receipts', $subtitle, ['Date', 'Receipt No', 'Student', 'Admission No', 'Amount (Rs)', 'Mode', 'Reference No', 'Status'],
+        array_map(fn($r) => [ddmmyyyy($r['pay_date']), $r['receipt_no'], $r['full_name'], $r['admission_no'], (float)$r['amount'], strtoupper($r['mode']), $r['reference_no'] ?: '', ucfirst($r['status'])], $rows),
+        ['', '', 'Total received', '', $received, '', '', ''], 'sanket-receipts');
+
+    $keep = ['q' => $search, 'mode' => $mode, 'status' => $status];
+    echo '<div class="pagehead"><div><h1>Payments & Receipts</h1><p class="muted">Select dates to see collection for any period, then export the same list.</p></div></div>';
+    echo datePresetChips('payments', $keep, $from, $to);
+    echo '<form class="filters filter-bar" method="get"><input type="hidden" name="page" value="payments">'
+        . dateFilterFields($from, $to)
+        . selectFilter('mode', 'Mode', ['' => 'All modes', 'cash' => 'Cash', 'upi' => 'UPI', 'bank' => 'Bank', 'cheque' => 'Cheque'], $mode)
+        . selectFilter('status', 'Status', ['' => 'All status', 'paid' => 'Paid', 'cancelled' => 'Cancelled'], $status)
+        . filterField('Search', '<input name="q" placeholder="Student or receipt no" value="' . e($search) . '">')
+        . '<button class="btn btn-primary">Show</button><a class="btn" href="?page=payments">Clear Filter</a></form>';
+    echo summaryStrip(['Period' => $range, 'Receipts' => count($rows), 'Total Received' => money($received)]);
+    echo exportButtons('payments', array_merge($keep, ['from' => $from, 'to' => $to]));
+    if (!$rows) { echo emptyState('No receipts for this filter. Change the dates or clear the filter.'); return; }
     echo '<div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Mode</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     foreach ($rows as $r) {
-        echo '<tr><td>' . e($r['receipt_no']) . '</td><td>' . e($r['full_name']) . '</td><td>' . money((float)$r['amount']) . '</td><td>' . e($r['mode']) . '</td><td>' . ddmmyyyy($r['pay_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print"><a class="btn btn-sm" href="?page=payments&action=receipt&id=' . (int)$r['id'] . '">Receipt</a> ';
+        echo '<tr><td class="nowrap">' . e($r['receipt_no']) . '</td><td>' . e($r['full_name']) . '</td><td class="nowrap">' . money((float)$r['amount']) . '</td><td>' . e(strtoupper($r['mode'])) . '</td><td class="nowrap">' . ddmmyyyy($r['pay_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print"><a class="btn btn-sm" href="?page=payments&action=receipt&id=' . (int)$r['id'] . '">Receipt</a> ';
         if (can('fees.edit') && $r['status'] === 'paid') echo '<a class="btn btn-sm btn-danger" href="?page=payments&action=cancel&id=' . (int)$r['id'] . '">Cancel</a>';
         echo '</td></tr>';
     }
-    echo '</tbody></table></div>';
+    echo '</tbody><tfoot><tr><td colspan="2"><strong>Total received</strong></td><td class="nowrap"><strong>' . money($received) . '</strong></td><td colspan="4"><span class="muted small">Cancelled receipts are not counted.</span></td></tr></tfoot></table></div>';
 }
