@@ -48,7 +48,7 @@ function pageRoles(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             $chosen = (array)($_POST['perms'] ?? []);
-            if (!$chosen) flash('error', 'Choose at least 1 permission.');
+            if (!$chosen) flash('error', 'Kam se kam ek kaam chuno jo ye aadmi kar sakta hai.');
             else {
                 execSql('DELETE FROM role_permissions WHERE role_id=?', [$rid]);
                 foreach ($chosen as $pname) {
@@ -82,7 +82,7 @@ function pageRoles(): void {
             checkCsrf();
             $name = trim((string)($_POST['name'] ?? ''));
             $slug = strtolower(preg_replace('/[^a-z0-9]+/', '-', $name));
-            if ($name === '') flash('error', 'Role name is required.');
+            if ($name === '') flash('error', 'Naam likho. Example: Teacher.');
             else {
                 execSql('INSERT INTO roles (tenant_id, name, slug, created_by) VALUES (?,?,?,?)', [$tid, $name, $slug, currentUser()['id']]);
                 flash('success', 'Role created. Now set its permissions.');
@@ -224,7 +224,7 @@ function pageSubscriptions(): void {
     crudPage([
         'table' => 'subscriptions', 'title' => 'Subscription', 'perm' => 'plans', 'search_cols' => ['status'], 'list_cols' => ['tenant_id', 'plan_id', 'start_date', 'end_date', 'amount', 'status'],
         'fields' => [
-            ['name' => 'tenant_id', 'label' => 'Tenant (class) ID', 'type' => 'number', 'required' => true],
+            ['name' => 'tenant_id', 'label' => 'Class ka number', 'type' => 'number', 'required' => true],
             ['name' => 'plan_id', 'label' => 'Plan', 'type' => 'select', 'options' => options('plans'), 'required' => true],
             ['name' => 'start_date', 'label' => 'Start date', 'type' => 'date', 'required' => true],
             ['name' => 'end_date', 'label' => 'End date', 'type' => 'date', 'required' => true, 'validate' => fn($v, $d) => ($d['start_date'] ?? '') && $v <= $d['start_date'] ? 'End date must be after start date.' : null],
