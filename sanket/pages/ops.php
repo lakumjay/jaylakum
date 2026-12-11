@@ -122,7 +122,7 @@ function pageSalary(): void {
     $staff = q('SELECT * FROM staff WHERE tenant_id=? AND status="active" AND deleted_at IS NULL ORDER BY name', [$tid]);
     $payrolls = [];
     foreach (q('SELECT * FROM payrolls WHERE tenant_id=? AND month=? AND deleted_at IS NULL', [$tid, $month]) as $p) $payrolls[$p['staff_id']] = $p;
-    echo '<div class="pagehead"><div><h1>Salary / Payroll</h1><p class="muted">Month select, attendance-based calculation, bonus/deduction, approve, pay, slip.</p></div></div>';
+    echo '<div class="pagehead"><div><h1>Staff Salary</h1><p class="muted">Month select, attendance-based calculation, bonus/deduction, approve, pay, slip.</p></div></div>';
     echo '<form class="filters" method="get"><input type="hidden" name="page" value="salary"><input type="month" name="month" value="' . e($month) . '"><button class="btn">Load month</button></form>';
     echo '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Type / Rate</th><th>Gross</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     foreach ($staff as $s) {
