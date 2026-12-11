@@ -23,7 +23,7 @@ function pageStudents(): void {
     if ($action === 'view' && ($id = (int)($_GET['id'] ?? 0))) {
         requirePerm('students.view');
         $s = q1('SELECT s.*, st.name AS std_name, b.name AS batch_name FROM students s LEFT JOIN standards st ON st.id=s.standard_id LEFT JOIN batches b ON b.id=s.batch_id WHERE s.id=? AND s.tenant_id=? AND s.deleted_at IS NULL', [$id, $tid]);
-        if (!$s) { flash('error', 'Student not found.'); header('Location: ?page=students'); exit; }
+        if (!$s) { flash('error', 'Student nahi mila.'); header('Location: ?page=students'); exit; }
         $tab = $_GET['tab'] ?? 'overview';
         renderLayout($s['full_name'], 'students', function () use ($s, $tab, $tid, $id) {
             echo backLink('students');
@@ -66,7 +66,7 @@ function pageStudents(): void {
     if ($action === 'idcard' && ($id = (int)($_GET['id'] ?? 0))) {
         requirePerm('students.view');
         $s = q1('SELECT s.*, st.name AS std_name, b.name AS batch_name FROM students s LEFT JOIN standards st ON st.id=s.standard_id LEFT JOIN batches b ON b.id=s.batch_id WHERE s.id=? AND s.tenant_id=? AND s.deleted_at IS NULL', [$id, $tid]);
-        if (!$s) { flash('error', 'Student not found.'); header('Location: ?page=students'); exit; }
+        if (!$s) { flash('error', 'Student nahi mila.'); header('Location: ?page=students'); exit; }
         renderHead('ID Card - ' . $s['full_name']);
         echo '<div style="max-width:420px;margin:40px auto;border:2px solid #172554;border-radius:16px;overflow:hidden;font-family:Inter,sans-serif">
         <div style="background:#172554;color:#fff;padding:16px;text-align:center"><strong>' . e(APP_NAME) . '</strong><br><small>' . e($s['tenant_name'] ?? '') . '</small></div>
