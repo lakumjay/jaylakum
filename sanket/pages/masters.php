@@ -8,7 +8,7 @@ function pageMasters(): void {
         'standards' => 'Standard', 'streams' => 'Stream', 'subjects' => 'Subject',
         'fee_heads' => 'Fee Head', 'grades' => 'Grade',
     ];
-    echo '<div class="pagehead"><div><h1>Masters</h1><p class="muted">Setup order: Academic Year, Branch, Medium, Standard, Stream, Subject, Batch, Room, Bench.</p></div></div>';
+    echo '<div class="pagehead"><div><h1>Classes & Subjects</h1><p class="muted">Setup order: Academic Year, Branch, Medium, Standard, Stream, Subject, Batch, Room, Bench.</p></div></div>';
     echo '<p class="filters">';
     foreach ($tabs as $k => $v) echo '<a class="btn' . ($tab === $k ? ' btn-primary' : '') . '" href="?page=masters&tab=' . $k . '">' . e($v) . '</a>';
     echo '<a class="btn" href="?page=batches">Batch / Class →</a> <a class="btn" href="?page=rooms">Rooms & Benches →</a></p>';
