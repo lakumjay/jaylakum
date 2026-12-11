@@ -32,3 +32,35 @@ function attCount() {
 }
 document.addEventListener('change', function (e) { if (e.target.classList.contains('att-status')) attCount(); });
 if (document.readyState !== 'loading') attCount(); else document.addEventListener('DOMContentLoaded', attCount);
+
+// Easy use for non-technical people: clear steps on long forms, and a clear
+// question before anything that cannot be undone easily. Display only, no
+// form field, name or submit route is changed.
+(function () {
+  function ready() {
+    document.querySelectorAll('form').forEach(function (form) {
+      var grid = form.querySelector('.formgrid');
+      if (!grid || form.querySelector('.formsteps')) return;
+      var steps = document.createElement('div');
+      steps.className = 'formsteps';
+      steps.innerHTML = '<span><b>1</b> Fill the details</span><span><b>2</b> Check once</span><span><b>3</b> Tap Save</span>';
+      form.insertBefore(steps, form.firstChild);
+    });
+    document.querySelectorAll('button.btn-danger, button').forEach(function (btn) {
+      var label = (btn.textContent || '').trim();
+      var form = btn.closest('form');
+      if (!form || form.getAttribute('onsubmit')) return; // delete forms already ask
+      var question = '';
+      if (/cancel receipt/i.test(label)) question = 'Cancel this receipt? The receipt will stay in the list, marked cancelled.';
+      else if (/^suspend$/i.test(label)) question = 'Stop this login? This person will not be able to login until you start it again.';
+      if (!question) return;
+      btn.addEventListener('click', function (e) { if (!confirm(question)) e.preventDefault(); });
+    });
+    // Tapping outside the phone menu closes it, like a normal app.
+    document.addEventListener('click', function (e) {
+      var side = document.getElementById('sidebar');
+      if (side && side.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('.iconbtn')) side.classList.remove('open');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
