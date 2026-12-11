@@ -9,7 +9,7 @@ function pageExams(): void {
         if (!$exam) { flash('error', 'Exam nahi mila.'); header('Location: ?page=exams'); exit; }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
-            if ($exam['is_published']) { flash('error', 'Result dikh chuka hai. Marks badalne se pehle result chhupao.'); }
+            if ($exam['is_published']) { flash('error', 'The result is published. Unpublish it before changing marks.'); }
             else {
                 foreach ((array)($_POST['marks'] ?? []) as $sid => $m) {
                     $absent = !empty($_POST['absent'][$sid]);
