@@ -287,3 +287,26 @@ function selectFilter(string $name, string $label, array $options, string $selec
     foreach ($options as $value => $text) $h .= '<option value="' . e((string)$value) . '"' . ((string)$value === $selected ? ' selected' : '') . '>' . e((string)$text) . '</option>';
     return filterField($label, $h . '</select>');
 }
+
+// ---- Pagination (20 a page). The React shell loads these GET links with
+// fetch, so paging happens without a full page refresh. Callers compute
+// totals and exports from the FULL filtered list before slicing a page. ----
+function pageSlice(array $rows, int $per = 20): array {
+    $total = count($rows);
+    $pages = max(1, (int)ceil($total / $per));
+    $p = min($pages, max(1, (int)($_GET['p'] ?? 1)));
+    return [array_slice($rows, ($p - 1) * $per, $per), $p, $pages, $total];
+}
+function paginationLinks(string $page, array $params, int $p, int $pages, int $total, int $per = 20): string {
+    if ($total === 0) return '';
+    $from = ($p - 1) * $per + 1; $to = min($total, $p * $per);
+    $h = '<nav class="pager no-print" aria-label="Pages">';
+    $h .= $p > 1
+        ? '<a class="btn" href="' . e(pageUrl($page, array_merge($params, ['p' => $p - 1]))) . '">&larr; Previous</a>'
+        : '<span class="btn pager-off" aria-disabled="true">&larr; Previous</span>';
+    $h .= '<span class="pager-info">Page ' . $p . ' of ' . $pages . '<small>Showing ' . $from . ' to ' . $to . ' of ' . $total . '</small></span>';
+    $h .= $p < $pages
+        ? '<a class="btn" href="' . e(pageUrl($page, array_merge($params, ['p' => $p + 1]))) . '">Next &rarr;</a>'
+        : '<span class="btn pager-off" aria-disabled="true">Next &rarr;</span>';
+    return $h . '</nav>';
+}
