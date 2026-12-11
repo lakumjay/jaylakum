@@ -1,7 +1,13 @@
 <?php
 // Layout: fixed navy sidebar (desktop), white top bar, mobile bottom nav + More drawer.
 function navGroups(): array {
-    return [
+    if (function_exists('restrictedRole') && restrictedRole()) {
+        return ['Daily Work' => [
+            ['dashboard', 'Dashboard', '', 'dashboard.view'],
+            ['my_student', 'My Student', '', 'dashboard.view'],
+        ]];
+    }
+    $groups = [
         'Daily Work' => [
             ['dashboard', 'Dashboard', '', 'dashboard.view'],
             ['attendance', 'Mark Attendance', '', 'attendance.view'],
@@ -41,6 +47,11 @@ function navGroups(): array {
             ['logs', 'Activity Log', '', 'logs.view'],
         ],
     ];
+    if (function_exists('isClassAdmin') && isClassAdmin()) {
+        $groups['Settings'][] = ['backup', 'Backup and Restore', '', 'settings.view'];
+        $groups['Settings'][] = ['deleted', 'Deleted Records', '', 'settings.view'];
+    }
+    return $groups;
 }
 function platformGroups(): array {
     return [
@@ -95,6 +106,9 @@ function uiIcon(string $name): string {
       'help'=>'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.7M12 17h.01"/>',
       'logout'=>'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/>',
       'profile'=>'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+      'my_student'=>'<path d="M2 9l10-5 10 5-10 5zM6 11v5c0 2 3 4 6 4s6-2 6-4v-5M22 9v6"/>',
+      'backup'=>'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+      'deleted'=>'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
       'empty'=>'<path d="M3 13h5l2 3h4l2-3h5v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM5 4h14l2 9H3z"/>',
     ];
     return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? $p['dashboard']) . '</svg>';
@@ -135,6 +149,10 @@ function pageHelp(string $page): string {
         'tenants' => 'All tuition classes using this software are listed here.',
         'plans' => 'Price plans for classes are listed here.',
         'subscriptions' => 'View class payments and pending subscriptions.',
+        'my_student' => 'Your own fees, receipts, attendance and results.',
+        'backup' => 'Download this class backup, or safely add back missing records.',
+        'deleted' => 'Restore a deleted record exactly as it was.',
+        'student_import' => 'Download the template, fill students, then upload it.',
     ];
     if (!isset($help[$page])) return '';
     return '<div class="pagehelp"><span class="helpicon">' . uiIcon('help') . '</span><div><strong>What to do here:</strong> ' . e($help[$page]) . '</div></div>';
@@ -147,7 +165,7 @@ function renderHead(string $title): void {
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211k">
+<link rel="stylesheet" href="assets/style.css?v=20261211l">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -175,16 +193,16 @@ function renderLayout(string $title, string $page, callable $body): void {
     echo '<div class="main"><header class="topbar">
         <button class="iconbtn" onclick="document.getElementById(\'sidebar\').classList.toggle(\'open\')">' . uiIcon('menu') . '</button>
         <div class="crumb"><strong>' . e($title) . '</strong><span class="tenant-chip">' . e($u['tenant_name'] ?? 'Platform') . ' · ' . e($u['tenant_code'] ?? 'platform') . '</span></div>
-        <form class="globalsearch" method="get" action="?page=search"><input type="hidden" name="page" value="search"><input name="q" placeholder="Search student, teacher or receipt" value="' . e($_GET['q'] ?? '') . '"></form>
+        ' . ((function_exists('restrictedRole') && restrictedRole()) ? '' : '<form class="globalsearch" method="get" action="?page=search"><input type="hidden" name="page" value="search"><input name="q" placeholder="Search student, teacher or receipt" value="' . e($_GET['q'] ?? '') . '"></form>') . '
         <label class="lang-switch" title="Language"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label><div class="topactions">
-            <div class="quickadd"><button class="addbtn" aria-label="Add new" title="Add new" onclick="toggleQuickAdd()">' . uiIcon('plus') . '<span>Add</span></button>
+            ' . ((function_exists('restrictedRole') && restrictedRole()) ? '' : '<div class="quickadd"><button class="addbtn" aria-label="Add new" title="Add new" onclick="toggleQuickAdd()">' . uiIcon('plus') . '<span>Add</span></button>
             <div class="quickmenu" id="quickmenu" hidden>
                 <a href="?page=students&action=add">Add Student</a>
                 <a href="?page=fees&action=collect">Collect Fees</a>
                 <a href="?page=attendance">Mark Attendance</a>
                 <a href="?page=notices&action=add">Add Notice</a>
             </div></div>
-            <a class="iconbtn" href="?page=notifications" title="Messages" aria-label="Messages">' . uiIcon('notifications') . '</a>
+            <a class="iconbtn" href="?page=notifications" title="Messages" aria-label="Messages">' . uiIcon('notifications') . '</a>') . '
             <a class="avatar" href="?page=profile" title="My Profile" aria-label="My Profile">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</a>
         </div></header>';
     echo '<main class="content">';
@@ -194,12 +212,19 @@ function renderLayout(string $title, string $page, callable $body): void {
     $body();
     echo '</main></div></div>';
     // Mobile bottom nav
-    echo '<nav class="bottomnav">'
-        . '<a href="?page=dashboard"' . ($page === 'dashboard' ? ' class="active"' : '') . '>' . uiIcon('dashboard') . '<span>Home</span></a>'
-        . '<a href="?page=attendance"' . ($page === 'attendance' ? ' class="active"' : '') . '>' . uiIcon('attendance') . '<span>Attendance</span></a>'
-        . '<a href="?page=fees"' . ($page === 'fees' ? ' class="active"' : '') . '>' . uiIcon('fees') . '<span>Fees</span></a>'
-        . '<a href="?page=students"' . ($page === 'students' ? ' class="active"' : '') . '>' . uiIcon('students') . '<span>Students</span></a>'
-        . '<a href="#" id="morebtn" onclick="openMore(event)">' . uiIcon('more') . '<span>More</span></a></nav>';
+    if (function_exists('restrictedRole') && restrictedRole()) {
+        echo '<nav class="bottomnav">'
+            . '<a href="?page=dashboard"' . ($page === 'dashboard' ? ' class="active"' : '') . '>' . uiIcon('dashboard') . '<span>Home</span></a>'
+            . '<a href="?page=my_student"' . ($page === 'my_student' ? ' class="active"' : '') . '>' . uiIcon('my_student') . '<span>My Student</span></a>'
+            . '<a href="?page=profile"' . ($page === 'profile' ? ' class="active"' : '') . '>' . uiIcon('profile') . '<span>Profile</span></a></nav>';
+    } else {
+        echo '<nav class="bottomnav">'
+            . '<a href="?page=dashboard"' . ($page === 'dashboard' ? ' class="active"' : '') . '>' . uiIcon('dashboard') . '<span>Home</span></a>'
+            . '<a href="?page=attendance"' . ($page === 'attendance' ? ' class="active"' : '') . '>' . uiIcon('attendance') . '<span>Attendance</span></a>'
+            . '<a href="?page=fees"' . ($page === 'fees' ? ' class="active"' : '') . '>' . uiIcon('fees') . '<span>Fees</span></a>'
+            . '<a href="?page=students"' . ($page === 'students' ? ' class="active"' : '') . '>' . uiIcon('students') . '<span>Students</span></a>'
+            . '<a href="#" id="morebtn" onclick="openMore(event)">' . uiIcon('more') . '<span>More</span></a></nav>';
+    }
     echo '<div class="drawer" id="moredrawer" hidden><div class="drawer-head"><strong>All Features</strong><button type="button" aria-label="Close menu" onclick="closeMore()">' . uiIcon('close') . '</button></div><div class="drawer-body">';
     foreach ($groups as $gname => $items) {
         $advanced = str_starts_with($gname, 'More') || str_starts_with($gname, 'Settings'); $visibleSlugs = array_column($items, 0); if ($advanced) echo '<details class="drawer-more"' . (in_array($page, $visibleSlugs, true) ? ' open' : '') . '><summary>' . e($gname) . '</summary>'; else echo '<h4>' . e($gname) . '</h4>';
@@ -210,7 +235,7 @@ function renderLayout(string $title, string $page, callable $body): void {
     }
     echo '</div><div class="drawer-foot"><a class="drawer-profile" href="?page=profile"><span class="drawer-icon">' . uiIcon('profile') . '</span><span class="nav-label">My Profile</span></a><a class="logout-btn" href="?page=logout">' . uiIcon('logout') . '<span>Logout</span></a></div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>You are offline. You can view pages, but fees and marks will save only when the internet returns.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211l"></script><script src="assets/app.js?v=20261211l"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
