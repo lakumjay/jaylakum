@@ -508,3 +508,33 @@ Object.assign(window.SANKET_I18N,{
 "← Back to login":["← लॉगिन पर वापस","← લોગિન પર પાછા"],
 "Email / Login ID *":["ईमेल / लॉगिन ID *","ઈમેલ / લોગિન ID *"]
 });
+Object.assign(window.SANKET_I18N,{
+"This Month":["यह महीना","આ મહિનો"],"Last Month":["पिछला महीना","ગયો મહિનો"],
+"From date":["शुरू तारीख","શરૂ તારીખ"],"To date":["अंत तारीख","છેલ્લી તારીખ"],
+"Due from":["देय शुरू","બાકી શરૂ"],"Due to":["देय अंत","બાકી છેલ્લી"],
+"Show":["दिखाएं","બતાવો"],"Clear Filter":["फ़िल्टर हटाएं","ફિલ્ટર કાઢો"],
+"All categories":["सभी श्रेणियां","બધી શ્રેણી"],"All status":["सभी स्थिति","બધી સ્થિતિ"],"All modes":["सभी तरीके","બધી રીત"],
+"Period":["समय","સમય"],"Total Kharch":["कुल खर्च","કુલ ખર્ચ"],"Total Received":["कुल प्राप्त","કુલ મળેલ"],
+"Total received":["कुल प्राप्त","કુલ મળેલ"],"Total":["कुल","કુલ"],
+"Export filtered list:":["फ़िल्टर वाली सूची निर्यात करें:","ફિલ્ટર વાળી યાદી નિકાસ કરો:"],
+"Excel Sheet":["Excel शीट","Excel શીટ"],"PDF":["PDF","PDF"],
+"Select dates to see kharch for any period, then export the same list.":["किसी भी समय का खर्च देखने के लिए तारीख चुनें, फिर वही सूची निर्यात करें।","કોઈ પણ સમયનો ખર્ચ જોવા તારીખ પસંદ કરો, પછી એ જ યાદી નિકાસ કરો."],
+"Select dates to see collection for any period, then export the same list.":["किसी भी समय की वसूली देखने के लिए तारीख चुनें, फिर वही सूची निर्यात करें।","કોઈ પણ સમયની વસૂલાત જોવા તારીખ પસંદ કરો, પછી એ જ યાદી નિકાસ કરો."],
+"Select the month, calculate, pay, then export the same list.":["महीना चुनें, गणना करें, भुगतान करें, फिर वही सूची निर्यात करें।","મહિનો પસંદ કરો, ગણતરી કરો, ચુકવણી કરો, પછી એ જ યાદી નિકાસ કરો."],
+"No expenses for this filter. Change the dates or clear the filter.":["इस फ़िल्टर के लिए कोई खर्च नहीं। तारीख बदलें या फ़िल्टर हटाएं।","આ ફિલ્ટર માટે કોઈ ખર્ચ નથી. તારીખ બદલો અથવા ફિલ્ટર કાઢો."],
+"No fees for this filter. Change the dates or clear the filter.":["इस फ़िल्टर के लिए कोई फीस नहीं। तारीख बदलें या फ़िल्टर हटाएं।","આ ફિલ્ટર માટે કોઈ ફી નથી. તારીખ બદલો અથવા ફિલ્ટર કાઢો."],
+"No receipts for this filter. Change the dates or clear the filter.":["इस फ़िल्टर के लिए कोई रसीद नहीं। तारीख बदलें या फ़िल्टर हटाएं।","આ ફિલ્ટર માટે કોઈ રસીદ નથી. તારીખ બદલો અથવા ફિલ્ટર કાઢો."],
+"No staff for this filter. Change the month or clear the filter.":["इस फ़िल्टर के लिए कोई स्टाफ नहीं। महीना बदलें या फ़िल्टर हटाएं।","આ ફિલ્ટર માટે કોઈ સ્ટાફ નથી. મહિનો બદલો અથવા ફિલ્ટર કાઢો."],
+"Cancelled receipts are not counted.":["रद्द रसीदें नहीं गिनी जातीं।","રદ રસીદો ગણાતી નથી."],
+"Calculated, not paid":["गणना हो गई, भुगतान नहीं","ગણતરી થઈ, ચુકવણી નથી"],
+"Due Dates":["देय तारीखें","બાકી તારીખો"],"Instalments":["किस्तें","હપ્તા"],"Net Salary":["कुल वेतन","ચોખ્ખો પગાર"]
+});
+Object.assign(window.SANKET_I18N,{
+"Confirm salary type *":["वेतन का प्रकार तय करें *","પગારનો પ્રકાર નક્કી કરો *"],
+"Per Hour":["प्रति घंटा","કલાક દીઠ"],"Per Day":["प्रति दिन","દિવસ દીઠ"],"Monthly":["मासिक","માસિક"],
+"Check in/out hours x hourly rate":["आने-जाने के घंटे x प्रति घंटा दर","આવવા-જવાના કલાક x કલાક દર"],
+"Present days x day rate, half day is half":["उपस्थित दिन x दिन दर, आधा दिन आधा","હાજર દિવસ x દિવસ દર, અડધો દિવસ અડધો"],
+"Fixed salary every month":["हर महीने तय वेतन","દર મહિને નક્કી પગાર"],
+"Salary amount / rate (Rs) *":["वेतन राशि / दर (Rs) *","પગાર રકમ / દર (Rs) *"],
+"Select Per Hour, Per Day or Monthly, then enter the amount.":["प्रति घंटा, प्रति दिन या मासिक चुनें, फिर राशि डालें।","કલાક દીઠ, દિવસ દીઠ કે માસિક પસંદ કરો, પછી રકમ નાખો."]
+});
