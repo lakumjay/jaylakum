@@ -7,7 +7,7 @@ function pageFeePlans(): void {
     if ($action === 'installments' && ($pid = (int)($_GET['id'] ?? 0))) {
         requirePerm('fees.view');
         $plan = q1('SELECT * FROM fee_plans WHERE id=? AND tenant_id=? AND deleted_at IS NULL', [$pid, $tid]);
-        if (!$plan) { flash('error', 'Plan not found.'); header('Location: ?page=fee_plans'); exit; }
+        if (!$plan) { flash('error', 'Fees ki ye jaankari nahi mili.'); header('Location: ?page=fee_plans'); exit; }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf(); requirePerm('fees.edit');
             $amounts = $_POST['amount'] ?? []; $dates = $_POST['due_date'] ?? [];
@@ -61,7 +61,7 @@ function pageFees(): void {
     if ($action === 'collect' && ($fid = (int)($_GET['id'] ?? 0))) {
         requirePerm('fees.create');
         $fee = q1('SELECT sf.*, s.full_name, s.admission_no FROM student_fees sf JOIN students s ON s.id=sf.student_id WHERE sf.id=? AND sf.tenant_id=? AND sf.deleted_at IS NULL', [$fid, $tid]);
-        if (!$fee) { flash('error', 'Fee record not found.'); header('Location: ?page=fees'); exit; }
+        if (!$fee) { flash('error', 'Student ki fees nahi mili. Wapas list se chuno.'); header('Location: ?page=fees'); exit; }
         $pending = (float)$fee['amount'] - (float)$fee['paid_amount'] - (float)$fee['discount'] + (float)$fee['late_fee'];
         $formErrors = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -158,7 +158,7 @@ function pagePayments(): void {
     if ($action === 'receipt' && ($pid = (int)($_GET['id'] ?? 0))) {
         requirePerm('fees.view');
         $p = q1('SELECT p.*, s.full_name, s.admission_no, t.name AS tenant_name FROM payments p JOIN students s ON s.id=p.student_id JOIN tenants t ON t.id=p.tenant_id WHERE p.id=? AND p.tenant_id=? AND p.deleted_at IS NULL', [$pid, $tid]);
-        if (!$p) { flash('error', 'Receipt not found.'); header('Location: ?page=payments'); exit; }
+        if (!$p) { flash('error', 'Rasid nahi mili.'); header('Location: ?page=payments'); exit; }
         renderHead('Receipt ' . $p['receipt_no']);
         echo '<div style="max-width:560px;margin:30px auto;font-family:Inter,sans-serif">
         <div style="text-align:center;border-bottom:2px solid #172554;padding-bottom:10px"><h1 style="margin:0">' . e($p['tenant_name']) . '</h1><p class="muted">Fee Receipt</p></div>
@@ -175,7 +175,7 @@ function pagePayments(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             $reason = trim((string)($_POST['reason'] ?? ''));
-            if ($reason === '') flash('error', 'Cancellation reason is required.');
+            if ($reason === '') flash('error', 'Cancel karne ki wajah likho.');
             else {
                 $p = q1('SELECT * FROM payments WHERE id=? AND tenant_id=? AND status="paid"', [$pid, $tid]);
                 if ($p) {
