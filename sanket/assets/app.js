@@ -197,6 +197,8 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
       var cells = Array.from(row.children);
       cells.forEach(function (cell, i) {
         cell.dataset.label = labels[i] || '';
+        var cellText = clean(cell.textContent);
+        if (/^(Rs|₹)\s*[\d,]+(\.\d+)?$/.test(cellText) || /^\d{2}[-\/]\d{2}[-\/]\d{4}$/.test(cellText) || /^\d{4}-\d{2}-\d{2}/.test(cellText) || /amount|paid|pending|salary|gross|net pay|price|cost|due|date|expiry|mobile|status|inst/i.test(labels[i] || '') || cell.querySelector('.badge')) cell.classList.add('cell-nowrap');
         if (!clean(cell.textContent) && !cell.querySelector('input,select,textarea,button,a,img')) cell.classList.add('card-empty');
         if (i === titleAt) cell.classList.add('card-title');
         else if (i === actionAt) cell.classList.add('card-actions');
@@ -215,7 +217,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
     });
     var bar = document.createElement('div');
     bar.className = 'list-tools no-print';
-    bar.innerHTML = '<span class="list-count">' + rows.length + ' item</span>' +
+    bar.innerHTML = '<span class="list-count">' + rows.length + (rows.length === 1 ? ' item' : ' items') + '</span>' +
       '<div class="view-switch" role="group" aria-label="List view">' +
       '<button type="button" data-view="grid" aria-pressed="false">▦ Grid</button>' +
       '<button type="button" data-view="details" aria-pressed="false">☰ Details</button></div>';
@@ -240,6 +242,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
     document.querySelectorAll('input').forEach(keyboard);
     document.querySelectorAll('.tablewrap').forEach(listUI);
     // Long save forms: the real save button stays above the bottom menu.
+    if (window.innerWidth > 760) return; // desktop: save stays beside Cancel
     document.querySelectorAll('form[method="post" i]').forEach(function (form) {
       if (form.dataset.savebar || form.closest('.logincard')) return;
       if (!form.querySelector('.formgrid,.smart-list,.field')) return;
