@@ -59,14 +59,14 @@ function pageLogin(): void {
         }
     }
     renderHead('Login');
-    echo '<div class="loginwrap"><div class="card logincard"><div style="text-align:center;margin-bottom:16px"><div class="logo" style="width:56px;height:56px;border-radius:16px;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:26px">S</div><h1 style="margin-top:10px">Sanket Tuition Classes</h1><p class="muted">Multi-tenant tuition management</p></div>';
+    echo '<div class="loginwrap"><div class="card logincard"><div style="text-align:center;margin-bottom:16px"><div class="logo" style="width:56px;height:56px;border-radius:16px;background:var(--color-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:26px">S</div><h1 style="margin-top:10px">Sanket Tuition Classes</h1><p class="muted">Your tuition class, made simple</p></div>';
     if ($err) echo '<div class="alert alert-error">' . e($err) . '</div>';
     echo '<form method="post">
         <div class="field"><label>Email / Login ID <span class="req">*</span></label><input name="login_id" placeholder="Your email or login ID" autocomplete="username" required></div>
         <div class="field"><label>Password <span class="req">*</span></label><input type="password" name="password" autocomplete="current-password" required></div>
         <button class="btn btn-primary" style="width:100%;justify-content:center">Login</button></form>
         <p style="text-align:center;margin-top:12px"><a href="?page=forgot">Forgot password?</a></p>
-        <p class="muted small" style="text-align:center">Demo logins are listed in README.md after install.</p>
+        <p class="muted small" style="text-align:center">Use the login ID and password given by your class.</p>
     </div></div></body></html>';
 }
 
