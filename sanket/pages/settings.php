@@ -48,7 +48,7 @@ function pageRoles(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             $chosen = (array)($_POST['perms'] ?? []);
-            if (!$chosen) flash('error', 'Kam se kam ek kaam chuno jo ye aadmi kar sakta hai.');
+            if (!$chosen) flash('error', 'Choose at least one permission for this role.');
             else {
                 execSql('DELETE FROM role_permissions WHERE role_id=?', [$rid]);
                 foreach ($chosen as $pname) {
@@ -82,7 +82,7 @@ function pageRoles(): void {
             checkCsrf();
             $name = trim((string)($_POST['name'] ?? ''));
             $slug = strtolower(preg_replace('/[^a-z0-9]+/', '-', $name));
-            if ($name === '') flash('error', 'Naam likho. Example: Teacher.');
+            if ($name === '') flash('error', 'Enter a name. Example: Teacher.');
             else {
                 execSql('INSERT INTO roles (tenant_id, name, slug, created_by) VALUES (?,?,?,?)', [$tid, $name, $slug, currentUser()['id']]);
                 flash('success', 'Role created. Now set its permissions.');
@@ -97,7 +97,7 @@ function pageRoles(): void {
     requirePerm('roles.view');
     $roles = q('SELECT r.*, (SELECT COUNT(*) FROM role_permissions rp WHERE rp.role_id=r.id AND rp.deleted_at IS NULL) pc FROM roles r WHERE (r.tenant_id=? OR r.tenant_id IS NULL) AND r.deleted_at IS NULL ORDER BY r.name', [$tid]);
     renderLayout('Roles & Permissions', 'roles', function () use ($roles) {
-        echo '<div class="pagehead"><div><h1>Who Can Use What</h1><p class="muted">Class admin can create roles and change every permission. Server-side checks apply on every request.</p></div>';
+        echo '<div class="pagehead"><div><h1>Roles and Permissions</h1><p class="muted">Class admin can create roles and change every permission. Server-side checks apply on every request.</p></div>';
         if (can('roles.create')) echo '<a class="btn btn-primary" href="?page=roles&action=add">+ New Role</a>';
         echo '</div><div class="tablewrap"><table><thead><tr><th>Role</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>';
         foreach ($roles as $r) echo '<tr><td>' . e($r['name']) . '</td><td>' . (int)$r['pc'] . '</td><td>' . (can('roles.edit') ? '<a class="btn btn-sm" href="?page=roles&action=edit&id=' . (int)$r['id'] . '">Edit permissions</a>' : '') . '</td></tr>';
