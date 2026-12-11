@@ -71,14 +71,16 @@ function pageExpenses(): void {
     echo summaryStrip(['Period' => $range, 'Expenses' => count($rows), 'Total Kharch' => money($total)]);
     echo exportButtons('expenses', array_merge($keep, ['from' => $from, 'to' => $to]));
     if (!$rows) { echo emptyState('No expenses for this filter. Change the dates or clear the filter.'); return; }
+    [$pageRows, $p, $pages, $totalRows] = pageSlice($rows);
     echo '<div class="tablewrap"><table><thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead><tbody>';
-    foreach ($rows as $r) {
+    foreach ($pageRows as $r) {
         echo '<tr><td>' . e($r['title']) . ($r['note'] ? '<br><span class="muted small">' . e($r['note']) . '</span>' : '') . '</td><td>' . e($r['category'] ?: '-') . '</td><td class="nowrap">' . money((float)$r['amount']) . '</td><td class="nowrap">' . ddmmyyyy($r['expense_date']) . '</td><td class="no-print">';
         if (can('fees.edit')) echo '<a class="btn btn-sm" href="?page=expenses&action=edit&id=' . (int)$r['id'] . '">Edit</a> ';
         if (can('fees.delete')) echo '<form method="post" style="display:inline" onsubmit="return confirm(\'Delete this item?\')"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="page" value="expenses"><button class="btn btn-sm btn-danger" formaction="?page=expenses&action=delete&id=' . (int)$r['id'] . '">Delete</button></form>';
         echo '</td></tr>';
     }
     echo '</tbody><tfoot><tr><td colspan="2"><strong>Total</strong></td><td class="nowrap"><strong>' . money($total) . '</strong></td><td colspan="2"></td></tr></tfoot></table></div>';
+    echo paginationLinks('expenses', array_merge($keep, ['from' => $from, 'to' => $to]), $p, $pages, $totalRows);
 }
 
 // Salary / payroll: month -> attendance -> calculate -> bonus/deduction -> approve -> pay -> slip.
@@ -214,8 +216,9 @@ function pageSalary(): void {
     echo summaryStrip(['Month' => $monthLabel, 'Staff' => count($list), 'Net Salary' => money($netTotal), 'Paid' => money($paidTotal)]);
     echo exportButtons('salary', ['month' => $month, 'q' => $search, 'status' => $status]);
     if (!$list) { echo emptyState('No staff for this filter. Change the month or clear the filter.'); return; }
+    [$pageList, $pg, $pages, $totalRows] = pageSlice($list);
     echo '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Type / Rate</th><th>Gross</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
-    foreach ($list as [$s, $p]) {
+    foreach ($pageList as [$s, $p]) {
         echo '<tr><td>' . e($s['name']) . '<br><span class="muted small">' . e($s['staff_code']) . '</span></td><td>' . e(salaryTypeLabel($s['salary_type'])) . '<br><span class="muted small">' . e(salaryRateText($s['salary_type'], (float)$s['rate'])) . '</span>' . '</td><td class="nowrap">' . ($p ? money((float)$p['gross']) : '-') . '</td><td class="nowrap">' . ($p ? money((float)$p['net_pay']) : '-') . '</td><td>' . ($p ? statusBadge($p['status']) : badge('Not calculated', 'muted')) . '</td><td class="no-print">';
         if (can('salary.create')) echo '<a class="btn btn-sm" href="?page=salary&action=calc&id=' . (int)$s['id'] . '&month=' . e($month) . '">Calculate</a> ';
         if ($p) {
@@ -225,4 +228,5 @@ function pageSalary(): void {
         echo '</td></tr>';
     }
     echo '</tbody><tfoot><tr><td colspan="2"><strong>Total</strong></td><td class="nowrap"><strong>' . money($grossTotal) . '</strong></td><td class="nowrap"><strong>' . money($netTotal) . '</strong></td><td colspan="2"></td></tr></tfoot></table></div><p class="muted small">Paid payrolls are locked: use Calculate again only for draft/approved records.</p>';
+    echo paginationLinks('salary', ['month' => $month, 'q' => $search, 'status' => $status], $pg, $pages, $totalRows);
 }
