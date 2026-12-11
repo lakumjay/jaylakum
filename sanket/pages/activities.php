@@ -23,8 +23,8 @@ function pageTours(): void {
             checkCsrf(); requirePerm('activities.edit');
             $sid = (int)($_POST['student_id'] ?? 0);
             $consent = !empty($_POST['parent_consent']) ? 1 : 0;
-            if (!$sid) flash('error', 'Choose a student.');
-            elseif (!$consent) flash('error', 'Parent consent is required before confirming a tour member.');
+            if (!$sid) flash('error', 'Pehle student chuno.');
+            elseif (!$consent) flash('error', 'Parent ki haan ke bina student ko tour me mat jodo.');
             else {
                 $count = (int)(q1('SELECT COUNT(*) c FROM tour_members WHERE tour_id=? AND tenant_id=? AND deleted_at IS NULL', [$tourId, $tid])['c'] ?? 0);
                 if ($count >= (int)$tour['seats']) flash('error', 'Tour seats are full (' . $tour['seats'] . '). Cannot add more members.');
