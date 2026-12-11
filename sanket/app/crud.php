@@ -98,8 +98,10 @@ function crudPage(array $cfg): void {
         foreach ($cfg['search_cols'] as $c) $params[] = '%' . $search . '%';
     }
     if (!empty($cfg['extra_where'])) { $where .= ' AND ' . $cfg['extra_where'][0]; $params = array_merge($params, $cfg['extra_where'][1]); }
-    $pageNo = max(1, (int)($_GET['p'] ?? 1)); $per = 20; $off = ($pageNo - 1) * $per;
+    $per = 20;
     $total = (int)(q1("SELECT COUNT(*) c FROM $table WHERE $where", $params)['c'] ?? 0);
+    $pages = max(1, (int)ceil($total / $per));
+    $pageNo = min($pages, max(1, (int)($_GET['p'] ?? 1))); $off = ($pageNo - 1) * $per;
     $rows = q("SELECT * FROM $table WHERE $where ORDER BY " . ($cfg['order'] ?? 'id DESC') . " LIMIT $per OFFSET $off", $params);
     $canAdd = can($perm . '.create');
     echo '<div class="pagehead"><div><h1>' . e($title) . 's</h1><p class="muted">' . e($cfg['subtitle'] ?? '') . '</p></div>';
@@ -133,9 +135,6 @@ function crudPage(array $cfg): void {
         echo '</td></tr>';
     }
     echo '</tbody></table></div>';
-    $pages = (int)ceil($total / $per);
-    if ($pages > 1) {
-        echo '<p class="muted small">Page ' . $pageNo . ' of ' . $pages . ' · ' . $total . ' items</p>';
-        for ($i = 1; $i <= $pages; $i++) echo '<a class="btn btn-sm" href="?page=' . e($_GET['page']) . '&p=' . $i . ($search ? '&q=' . urlencode($search) : '') . '">' . $i . '</a> ';
-    }
+    $keep = $_GET; unset($keep['page'], $keep['p'], $keep['action'], $keep['export']);
+    echo paginationLinks((string)$_GET['page'], $keep, $pageNo, $pages, $total, $per);
 }
