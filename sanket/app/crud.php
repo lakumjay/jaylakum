@@ -13,25 +13,25 @@ function crudPage(array $cfg): void {
         checkCsrf();
         execSql("UPDATE $table SET deleted_at = NOW() WHERE id = ? AND $tw", array_merge([$id], $tp));
         logActivity('delete', $table, $id);
-        flash('success', $title . ' hata diya.');
+        flash('success', $title . ' deleted.');
         header('Location: ?page=' . $_GET['page']); exit;
     }
 
     if (in_array($action, ['add', 'edit'], true)) {
         requirePerm($action === 'add' ? $perm . '.create' : $perm . '.edit');
         $row = $action === 'edit' && $id ? q1("SELECT * FROM $table WHERE id = ? AND $tw AND deleted_at IS NULL", array_merge([$id], $tp)) : null;
-        if ($action === 'edit' && !$row) { flash('error', 'Ye jaankari nahi mili. Wapas list se chuno.'); header('Location: ?page=' . $_GET['page']); exit; }
+        if ($action === 'edit' && !$row) { flash('error', 'This record was not found. Please choose it from the list.'); header('Location: ?page=' . $_GET['page']); exit; }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
             $data = []; $errors = [];
             foreach ($cfg['fields'] as $f) {
                 $v = trim((string)($_POST[$f['name']] ?? ''));
-                if (($f['required'] ?? false) && $v === '') $errors[] = $f['label'] . ' bharna zaroori hai.';
-                if (($f['type'] ?? '') === 'number' && $v !== '' && !is_numeric($v)) $errors[] = $f['label'] . ' me sirf number likho.';
-                if (($f['type'] ?? '') === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) $errors[] = $f['label'] . ' sahi likho. Example: naam@example.com';
+                if (($f['required'] ?? false) && $v === '') $errors[] = $f['label'] . ' is required.';
+                if (($f['type'] ?? '') === 'number' && $v !== '' && !is_numeric($v)) $errors[] = $f['label'] . ' must be a number.';
+                if (($f['type'] ?? '') === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) $errors[] = $f['label'] . ' is not valid. Example: name@example.com';
                 if (($f['unique'] ?? false) && $v !== '') {
                     $dup = q1("SELECT id FROM $table WHERE {$f['name']} = ? AND id <> ? AND $tw AND deleted_at IS NULL", array_merge([$v, $id], $tp));
-                    if ($dup) $errors[] = $f['label'] . ' pehle se hai. Dusra likho.';
+                    if ($dup) $errors[] = $f['label'] . ' already exists. Please use another value.';
                 }
                 if (($f['validate'] ?? null) && is_callable($f['validate'])) {
                     $err = $f['validate']($v, $data); if ($err) $errors[] = $err;
@@ -50,20 +50,20 @@ function crudPage(array $cfg): void {
                     $newId = (int)db()->lastInsertId();
                     if (!empty($cfg['after_save'])) $cfg['after_save']($newId, $data);
                     logActivity('create', $table, $newId);
-                    flash('success', $title . ' jud gaya.');
+                    flash('success', $title . ' added.');
                 } else {
                     $sets = implode(' = ?, ', array_keys($data)) . ' = ?';
                     $st = db()->prepare("UPDATE $table SET $sets WHERE id = ? AND $tw");
                     $st->execute(array_merge(array_values($data), [$id], $tp));
                     if (!empty($cfg['after_save'])) $cfg['after_save']($id, $data);
                     logActivity('update', $table, $id);
-                    flash('success', $title . ' badal gaya.');
+                    flash('success', $title . ' updated.');
                 }
                 header('Location: ?page=' . $_GET['page']); exit;
             }
         }
         echo backLink($_GET['page']);
-        echo '<div class="card"><h2>' . ($action === 'add' ? 'Naya jodo: ' : 'Badlo: ') . e($title) . '</h2><form method="post" class="formgrid" style="margin-top:14px">' . csrfField();
+        echo '<div class="card"><h2>' . ($action === 'add' ? 'Add ' : 'Edit ') . e($title) . '</h2><form method="post" class="formgrid" style="margin-top:14px">' . csrfField();
         foreach ($cfg['fields'] as $f) {
             $v = $row[$f['name']] ?? $f['default'] ?? '';
             echo '<div class="field' . (($f['full'] ?? false) ? ' full' : '') . '"><label>' . e($f['label']) . (($f['required'] ?? false) ? ' <span class="req">*</span>' : '') . '</label>';
@@ -84,7 +84,7 @@ function crudPage(array $cfg): void {
             }
             echo '</div>';
         }
-        echo '<div class="field full"><button class="btn btn-primary">' . ($action === 'add' ? 'Jod do' : 'Badlav save karo') . '</button> <a class="btn" href="?page=' . e($_GET['page']) . '">Wapas jao</a></div></form></div>';
+        echo '<div class="field full"><button class="btn btn-primary">' . ($action === 'add' ? 'Add' : 'Save Changes') . '</button> <a class="btn" href="?page=' . e($_GET['page']) . '">Back</a></div></form></div>';
         return;
     }
 
@@ -103,11 +103,11 @@ function crudPage(array $cfg): void {
     $rows = q("SELECT * FROM $table WHERE $where ORDER BY " . ($cfg['order'] ?? 'id DESC') . " LIMIT $per OFFSET $off", $params);
     $canAdd = can($perm . '.create');
     echo '<div class="pagehead"><div><h1>' . e($title) . 's</h1><p class="muted">' . e($cfg['subtitle'] ?? '') . '</p></div>';
-    if ($canAdd) echo '<a class="btn btn-primary" href="?page=' . e($_GET['page']) . '&action=add">+ Naya jodo: ' . e($title) . '</a>';
+    if ($canAdd) echo '<a class="btn btn-primary" href="?page=' . e($_GET['page']) . '&action=add">+ Add ' . e($title) . '</a>';
     echo '</div>';
     echo '<form class="filters" method="get"><input type="hidden" name="page" value="' . e($_GET['page']) . '">
-        <input name="q" placeholder="Naam likh kar dhundho" value="' . e($search) . '"><button class="btn">Dhundho</button>
-        <button class="btn" type="button" onclick="window.print()">List print karo</button></form>';
+        <input name="q" placeholder="Search by name" value="' . e($search) . '"><button class="btn">Search</button>
+        <button class="btn" type="button" onclick="window.print()">Print List</button></form>';
     if (false) {
         header('Content-Type: text/csv'); header('Content-Disposition: attachment; filename="' . $table . '.csv"');
         $out = fopen('php://output', 'w');
@@ -115,10 +115,10 @@ function crudPage(array $cfg): void {
         foreach ($rows as $r) fputcsv($out, array_map(fn($c) => $r[$c] ?? '', $cfg['list_cols']));
         fclose($out); exit;
     }
-    if (!$rows) { echo emptyState('Abhi yahan kuch nahi hai. Upar wale button se pehla jodo.'); return; }
+    if (!$rows) { echo emptyState('Nothing here yet. Use the button above to add the first item.'); return; }
     echo '<div class="tablewrap"><table><thead><tr>';
     foreach ($cfg['list_cols'] as $c) echo '<th>' . e(ucwords(str_replace('_', ' ', $c))) . '</th>';
-    echo '<th>Kya karna hai</th></tr></thead><tbody>';
+    echo '<th>Actions</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         echo '<tr>';
         foreach ($cfg['list_cols'] as $c) {
@@ -128,14 +128,14 @@ function crudPage(array $cfg): void {
         }
         echo '<td class="no-print">';
         if (!empty($cfg['row_link'])) echo '<a class="btn btn-sm" href="' . e($cfg['row_link']['url']) . (int)$r['id'] . '">' . e($cfg['row_link']['label']) . '</a> ';
-        if (can($perm . '.edit')) echo '<a class="btn btn-sm" href="?page=' . e($_GET['page']) . '&action=edit&id=' . (int)$r['id'] . '">Badlo</a> ';
-        if (can($perm . '.delete')) echo '<form method="post" style="display:inline" onsubmit="return confirm(\'Kya sach me ye hata du?\')"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="page" value="' . e($_GET['page']) . '"><button class="btn btn-sm btn-danger" formaction="?page=' . e($_GET['page']) . '&action=delete&id=' . (int)$r['id'] . '">Hata do</button></form>';
+        if (can($perm . '.edit')) echo '<a class="btn btn-sm" href="?page=' . e($_GET['page']) . '&action=edit&id=' . (int)$r['id'] . '">Edit</a> ';
+        if (can($perm . '.delete')) echo '<form method="post" style="display:inline" onsubmit="return confirm(\'Delete this item?\')"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="page" value="' . e($_GET['page']) . '"><button class="btn btn-sm btn-danger" formaction="?page=' . e($_GET['page']) . '&action=delete&id=' . (int)$r['id'] . '">Delete</button></form>';
         echo '</td></tr>';
     }
     echo '</tbody></table></div>';
     $pages = (int)ceil($total / $per);
     if ($pages > 1) {
-        echo '<p class="muted small">Page ' . $pageNo . ' of ' . $pages . ' · ' . $total . ' cheezein</p>';
+        echo '<p class="muted small">Page ' . $pageNo . ' of ' . $pages . ' · ' . $total . ' items</p>';
         for ($i = 1; $i <= $pages; $i++) echo '<a class="btn btn-sm" href="?page=' . e($_GET['page']) . '&p=' . $i . ($search ? '&q=' . urlencode($search) : '') . '">' . $i . '</a> ';
     }
 }
