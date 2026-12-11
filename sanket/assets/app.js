@@ -8,6 +8,18 @@ function closeMore() { var d = document.getElementById('moredrawer'); if (d) d.h
 document.addEventListener('click', function (e) {
   var q = document.getElementById('quickmenu');
   if (q && !q.hidden && !e.target.closest('.quickadd')) q.hidden = true;
+  var d = document.getElementById('moredrawer');
+  if (!d || d.hidden) return;
+  // A link inside Everything closes it before the next page opens.
+  if (e.target.closest('#moredrawer a')) { d.hidden = true; return; }
+  // Tapping anywhere outside closes it. The More button itself opens it.
+  if (!e.target.closest('#moredrawer') && !e.target.closest('#morebtn')) d.hidden = true;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  closeMore();
+  var q = document.getElementById('quickmenu'); if (q) q.hidden = true;
+  var side = document.getElementById('sidebar'); if (side) side.classList.remove('open');
 });
 function updateOnline() {
   var b = document.getElementById('offlineBanner');
