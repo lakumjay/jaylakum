@@ -19,6 +19,7 @@ require __DIR__ . '/pages/activities.php';
 require __DIR__ . '/pages/ops.php';
 require __DIR__ . '/pages/reports.php';
 require __DIR__ . '/pages/settings.php';
+require __DIR__ . '/pages/data.php';
 
 // Map every nav slug to its page function.
 $routes = [
@@ -38,6 +39,7 @@ $routes = [
     'roles' => 'pageRoles', 'custom_fields' => 'pageCustomFields', 'users' => 'pageUsers',
     'tenants' => 'pageTenants', 'plans' => 'pagePlans', 'subscriptions' => 'pageSubscriptions',
     'notifications' => 'pageNotifications', 'logs' => 'pageLogs', 'search' => 'pageSearch', 'settings' => 'pageSettings',
+    'my_student' => 'pageMyStudent', 'backup' => 'pageBackup', 'deleted' => 'pageDeleted', 'student_import' => 'pageStudentImport',
 ];
 
 $page = $_GET['page'] ?? 'dashboard';
@@ -50,6 +52,13 @@ if (!in_array($page, ['login', 'forgot'], true)) {
     if ($user && in_array($user['status'], ['locked', 'suspended'], true)) {
         session_destroy();
         header('Location: ?page=login&error=locked'); exit;
+    }
+    // Own-data guard: whatever permissions a student/parent role was given,
+    // the server only ever lets them reach their dashboard, their own student
+    // page and their profile. Lists, fees, attendance, results, search and
+    // exports of the whole class are unreachable, not just hidden.
+    if ($user && restrictedRole() && !in_array($page, ['dashboard', 'my_student', 'profile', 'logout'], true)) {
+        header('Location: ?page=my_student'); exit;
     }
 }
 
