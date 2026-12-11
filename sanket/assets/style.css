@@ -319,3 +319,13 @@ th,td{padding:11px 12px}thead th{background:#F7F7F9;color:#6E6E73;border-bottom:
 }
 
 .react-loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .15s}.react-loading span{display:block;height:100%;width:38%;border-radius:99px;background:#087F83;transform:translateX(-110%)}.react-loading.show{opacity:1}.react-loading.show span{animation:sanket-load .9s ease-in-out infinite}@keyframes sanket-load{to{transform:translateX(280%)}}
+
+/* Sidebar repair: old span rule must never size the label. */
+.sidebar{width:264px}.main{margin-left:264px}
+.navitem{display:flex;align-items:center;gap:10px;min-width:0}
+.navitem>span{width:auto;height:auto;background:none;border:0}
+.navitem>.nav-icon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;background:#EEF5F5;border-radius:9px}
+.navitem>.nav-label{flex:1 1 auto;min-width:0;width:auto;height:auto;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.navgroup,.nav-more summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>div{min-width:0}.brand strong,.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1023px){.sidebar{width:min(286px,88vw)}.main{margin-left:0}}
