@@ -1,6 +1,6 @@
 // Sanket SaaS service worker: cache the app shell for offline read-only use.
 // Payments, attendance saves and marks submission need internet (per the spec).
-const CACHE = 'sanket-v7';
+const CACHE = 'sanket-v8';
 const SHELL = ['index.php', 'assets/style.css', 'assets/app.js', 'assets/react.production.min.js', 'assets/react-dom.production.min.js', 'manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
