@@ -97,7 +97,7 @@ function pageRoles(): void {
     requirePerm('roles.view');
     $roles = q('SELECT r.*, (SELECT COUNT(*) FROM role_permissions rp WHERE rp.role_id=r.id AND rp.deleted_at IS NULL) pc FROM roles r WHERE (r.tenant_id=? OR r.tenant_id IS NULL) AND r.deleted_at IS NULL ORDER BY r.name', [$tid]);
     renderLayout('Roles & Permissions', 'roles', function () use ($roles) {
-        echo '<div class="pagehead"><div><h1>Roles & Permissions</h1><p class="muted">Class admin can create roles and change every permission. Server-side checks apply on every request.</p></div>';
+        echo '<div class="pagehead"><div><h1>Who Can Use What</h1><p class="muted">Class admin can create roles and change every permission. Server-side checks apply on every request.</p></div>';
         if (can('roles.create')) echo '<a class="btn btn-primary" href="?page=roles&action=add">+ New Role</a>';
         echo '</div><div class="tablewrap"><table><thead><tr><th>Role</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>';
         foreach ($roles as $r) echo '<tr><td>' . e($r['name']) . '</td><td>' . (int)$r['pc'] . '</td><td>' . (can('roles.edit') ? '<a class="btn btn-sm" href="?page=roles&action=edit&id=' . (int)$r['id'] . '">Edit permissions</a>' : '') . '</td></tr>';
@@ -180,7 +180,7 @@ function pageUsers(): void {
     }
     $rows = q('SELECT u.*, r.name AS role_name FROM users u LEFT JOIN roles r ON r.id=u.role_id WHERE u.tenant_id=? AND u.deleted_at IS NULL ORDER BY u.name', [$tid]);
     renderLayout('Users', 'users', function () use ($rows) {
-        echo '<div class="pagehead"><div><h1>Users</h1><p class="muted">Logins are created automatically from Students and Staff. Suspend a login here.</p></div></div>';
+        echo '<div class="pagehead"><div><h1>Logins</h1><p class="muted">Logins are created automatically from Students and Staff. Suspend a login here.</p></div></div>';
         echo '<div class="tablewrap"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role</th><th>Mobile</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead><tbody>';
         foreach ($rows as $r) echo '<tr><td>' . e($r['name']) . '</td><td>' . e($r['login_id']) . '</td><td>' . e($r['role_name'] ?? '-') . '</td><td>' . e($r['mobile'] ?? '-') . '</td><td>' . statusBadge($r['status']) . '</td><td>' . e($r['last_login_at'] ?? '-') . '</td><td class="no-print"><form method="post" style="display:inline"><input type="hidden" name="csrf" value="' . csrf() . '"><button class="btn btn-sm" formaction="?page=users&action=toggle&id=' . (int)$r['id'] . '">' . ($r['status'] === 'active' ? 'Suspend' : 'Activate') . '</button></form></td></tr>';
         echo '</tbody></table></div>';
@@ -262,7 +262,7 @@ function pageLogs(): void {
     [$tw, $tp] = isSuperAdmin() ? ['1=1', []] : tenantWhere('l');
     $rows = q('SELECT l.*, u.name AS user_name FROM activity_logs l LEFT JOIN users u ON u.id=l.user_id WHERE l.deleted_at IS NULL AND ' . $tw . ' ORDER BY l.created_at DESC LIMIT 100', $tp);
     renderLayout('Activity Logs', 'logs', function () use ($rows) {
-        echo '<div class="pagehead"><div><h1>Activity Logs</h1><p class="muted">Every important action is recorded with user and time.</p></div></div>';
+        echo '<div class="pagehead"><div><h1>Recent Activity</h1><p class="muted">Every important action is recorded with user and time.</p></div></div>';
         if (!$rows) { echo emptyState('No activity yet.'); return; }
         echo '<div class="tablewrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th><th>Details</th></tr></thead><tbody>';
         foreach ($rows as $r) echo '<tr><td>' . e($r['created_at']) . '</td><td>' . e($r['user_name'] ?? '-') . '</td><td>' . e($r['action']) . '</td><td>' . e($r['module'] ?? '-') . '</td><td>' . e($r['details'] ?? '-') . '</td></tr>';
