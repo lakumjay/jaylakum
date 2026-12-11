@@ -58,7 +58,7 @@ function pageSalary(): void {
             checkCsrf();
             $bonus = (float)($_POST['bonus'] ?? 0); $ded = (float)($_POST['deduction'] ?? 0); $adv = (float)($_POST['advance'] ?? 0);
             $net = $gross + $bonus - $ded - $adv;
-            if ($net < 0) flash('error', 'Net pay cannot be negative.');
+            if ($net < 0) flash('error', 'Salary zero se kam nahi ho sakti. Amount phir dekho.');
             else {
                 if ($existing) execSql('UPDATE payrolls SET gross=?, bonus=?, deduction=?, advance=?, net_pay=? WHERE id=?', [$gross, $bonus, $ded, $adv, $net, $existing['id']]);
                 else execSql('INSERT INTO payrolls (tenant_id, staff_id, month, gross, bonus, deduction, advance, net_pay, created_by) VALUES (?,?,?,?,?,?,?,?,?)', [$tid, $sid, $month, $gross, $bonus, $ded, $adv, $net, currentUser()['id']]);
