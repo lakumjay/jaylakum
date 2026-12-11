@@ -589,3 +589,10 @@ tfoot td{background:#EEF3F6}
 .salary-box .salary-option{flex-direction:row}
 @media(max-width:760px){.filter-field input,.filter-field select{height:46px}.summary-strip strong{white-space:normal}}
 .salary-box .salary-option{display:flex;margin:0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px}
+.pager .btn{min-height:44px;min-width:112px;justify-content:center}
+.pager-off{opacity:.42;pointer-events:none}
+.pager-info{text-align:center;font-weight:700;color:#16324F;font-size:13px}
+.pager-info small{display:block;color:#6E6E73;font-weight:600;font-size:11.5px;margin-top:1px}
+@media(max-width:480px){.pager .btn{min-width:96px;padding-left:10px;padding-right:10px}}
+@media print{.pager{display:none!important}}
