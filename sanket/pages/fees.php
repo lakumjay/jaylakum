@@ -175,14 +175,16 @@ function pageFees(): void {
     echo summaryStrip(['Due Dates' => $range, 'Instalments' => count($rows), 'Paid' => money($paidTotal), 'Pending' => money($pendingTotal)]);
     echo exportButtons('fees', array_merge($keep, ['from' => $from, 'to' => $to]));
     if (!$rows) { echo emptyState('No fees for this filter. Change the dates or clear the filter.'); return; }
+    [$pageRows, $p, $pages, $totalRows] = pageSlice($rows);
     echo '<div class="tablewrap"><table><thead><tr><th>Student</th><th>Plan</th><th>Inst.</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
-    foreach ($rows as $r) {
+    foreach ($pageRows as $r) {
         $pend = (float)$r['amount'] - (float)$r['paid_amount'] - (float)$r['discount'] + (float)$r['late_fee'];
         echo '<tr><td>' . e($r['full_name']) . '<br><span class="muted small">' . e($r['admission_no']) . '</span></td><td>' . e($r['plan_name'] ?? '-') . '</td><td>' . (int)$r['installment_no'] . '</td><td class="nowrap">' . money((float)$r['amount']) . '</td><td class="nowrap">' . money((float)$r['paid_amount']) . '</td><td class="nowrap">' . money($pend) . '</td><td class="nowrap">' . ddmmyyyy($r['due_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print">';
         if (can('fees.create') && $r['status'] !== 'paid') echo '<a class="btn btn-sm btn-primary" href="?page=fees&action=collect&id=' . (int)$r['id'] . '">Collect</a>';
         echo '</td></tr>';
     }
     echo '</tbody><tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="nowrap"><strong>' . money($amountTotal) . '</strong></td><td class="nowrap"><strong>' . money($paidTotal) . '</strong></td><td class="nowrap"><strong>' . money($pendingTotal) . '</strong></td><td colspan="3"></td></tr></tfoot></table></div>';
+    echo paginationLinks('fees', array_merge($keep, ['from' => $from, 'to' => $to]), $p, $pages, $totalRows);
 }
 
 
@@ -266,11 +268,13 @@ function pagePayments(): void {
     echo summaryStrip(['Period' => $range, 'Receipts' => count($rows), 'Total Received' => money($received)]);
     echo exportButtons('payments', array_merge($keep, ['from' => $from, 'to' => $to]));
     if (!$rows) { echo emptyState('No receipts for this filter. Change the dates or clear the filter.'); return; }
+    [$pageRows, $p, $pages, $totalRows] = pageSlice($rows);
     echo '<div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Mode</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
-    foreach ($rows as $r) {
+    foreach ($pageRows as $r) {
         echo '<tr><td class="nowrap">' . e($r['receipt_no']) . '</td><td>' . e($r['full_name']) . '</td><td class="nowrap">' . money((float)$r['amount']) . '</td><td>' . e(strtoupper($r['mode'])) . '</td><td class="nowrap">' . ddmmyyyy($r['pay_date']) . '</td><td>' . statusBadge($r['status']) . '</td><td class="no-print"><a class="btn btn-sm" href="?page=payments&action=receipt&id=' . (int)$r['id'] . '">Receipt</a> ';
         if (can('fees.edit') && $r['status'] === 'paid') echo '<a class="btn btn-sm btn-danger" href="?page=payments&action=cancel&id=' . (int)$r['id'] . '">Cancel</a>';
         echo '</td></tr>';
     }
     echo '</tbody><tfoot><tr><td colspan="2"><strong>Total received</strong></td><td class="nowrap"><strong>' . money($received) . '</strong></td><td colspan="4"><span class="muted small">Cancelled receipts are not counted.</span></td></tr></tfoot></table></div>';
+    echo paginationLinks('payments', array_merge($keep, ['from' => $from, 'to' => $to]), $p, $pages, $totalRows);
 }
