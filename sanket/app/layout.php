@@ -147,7 +147,7 @@ function renderHead(string $title): void {
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211j">
+<link rel="stylesheet" href="assets/style.css?v=20261211k">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -210,7 +210,7 @@ function renderLayout(string $title, string $page, callable $body): void {
     }
     echo '</div><div class="drawer-foot"><a class="drawer-profile" href="?page=profile"><span class="drawer-icon">' . uiIcon('profile') . '</span><span class="nav-label">My Profile</span></a><a class="logout-btn" href="?page=logout">' . uiIcon('logout') . '<span>Logout</span></a></div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>You are offline. You can view pages, but fees and marks will save only when the internet returns.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
