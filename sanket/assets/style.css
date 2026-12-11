@@ -459,3 +459,11 @@ html,body{max-width:100%;overflow-x:hidden}
 @media print{.list-tools,.card-more,.savebar{display:none!important}.smart-list table{display:table!important}.smart-list thead{display:table-header-group!important}.smart-list tbody{display:table-row-group!important}.smart-list tr{display:table-row!important}.smart-list td{display:table-cell!important}}
 .smart-list.view-grid td.card-empty{display:none}
 @media(max-width:760px){.smart-list.view-details td.card-empty{display:none}}
+.lang-switch{display:flex;align-items:center;gap:3px;height:44px;padding:0 5px 0 8px;border-radius:999px;background:rgba(118,118,128,.12);color:#065F63;flex:0 0 auto}
+.lang-switch .ui-icon{width:18px;height:18px}.lang-switch select{border:0;background:transparent;font:600 13px var(--font-body);color:#16324F;max-width:78px;height:44px;outline:0}
+html[lang=hi] body{font-family:"Noto Sans Devanagari",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[lang=gu] body{font-family:"Noto Sans Gujarati",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.btn .btn-icon,.details-btn .btn-icon{width:18px;height:18px;flex:0 0 18px}
+@media(max-width:640px){.topactions .iconbtn,.topactions .avatar{display:none}.lang-switch select{max-width:68px}}
+.card-title-icon{display:flex;align-items:center;gap:8px}.card-title-icon .btn-icon{color:#087F83;width:20px;height:20px;flex-basis:20px}
+.quickmenu a{display:flex;align-items:center;gap:8px}
