@@ -57,7 +57,11 @@ function pageDashboard(): void {
         $notices = q('SELECT title, publish_date FROM notices WHERE tenant_id=? AND deleted_at IS NULL ORDER BY publish_date DESC LIMIT 5', [$tid]);
         $attMarked = (int)($att['c'] ?? 0); $attPresent = (int)($att['p'] ?? 0);
         $attTodayPct = $attMarked ? (int)round($attPresent / $attMarked * 100) : 0;
-        echo '<div class="dash-top"><div><h1>Hello, ' . e($u['name'] ?? '') . '</h1><p>' . e(date('l, d F')) . ' · ' . $attPresent . ' present · ' . money($collToday) . ' fees collected</p></div><span class="dash-pct">' . $attTodayPct . '%<small>attendance</small></span></div>';
+        if (in_array($role, ['student','parent'], true)) {
+            echo '<div class="dash-top"><div><h1>Hello, ' . e($u['name'] ?? '') . '</h1><p>' . e(date('l, d F')) . ' · Your own fees, attendance and results</p></div></div>';
+        } else {
+            echo '<div class="dash-top"><div><h1>Hello, ' . e($u['name'] ?? '') . '</h1><p>' . e(date('l, d F')) . ' · ' . $attPresent . ' present · ' . money($collToday) . ' fees collected</p></div><span class="dash-pct">' . $attTodayPct . '%<small>attendance</small></span></div>';
+        }
         if (!in_array($role, ['student','parent'], true)) dashQuickActions();
         if ($role === 'teacher') {
             echo '<div class="grid kpis">' . kpi('My Students', (string)$students) . kpi("Today's Attendance", ($att['p'] ?? 0) . ' / ' . ($att['c'] ?? 0) . ' present') . kpi('Notices', (string)count($notices)) . '</div>';
