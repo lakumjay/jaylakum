@@ -2,56 +2,56 @@
 // Layout: fixed navy sidebar (desktop), white top bar, mobile bottom nav + More drawer.
 function navGroups(): array {
     return [
-        'Roz ka kaam' => [
-            ['dashboard', 'Home · Aaj ka kaam', '', 'dashboard.view'],
-            ['attendance', 'Attendance lagao', '', 'attendance.view'],
-            ['fees', 'Fees lo', '', 'fees.view'],
+        'Daily Work' => [
+            ['dashboard', 'Dashboard', '', 'dashboard.view'],
+            ['attendance', 'Mark Attendance', '', 'attendance.view'],
+            ['fees', 'Collect Fees', '', 'fees.view'],
             ['students', 'Students', '', 'students.view'],
-            ['inquiries', 'Naya admission', '', 'students.view'],
+            ['inquiries', 'New Admissions', '', 'students.view'],
         ],
-        'Log aur paisa' => [
-            ['staff', 'Teachers aur staff', '', 'staff.view'],
-            ['staff_attendance', 'Teacher attendance', '', 'attendance.view'],
-            ['payments', 'Receipts · Rasid', '', 'fees.view'],
-            ['salary', 'Staff ki salary', '', 'salary.view'],
-            ['expenses', 'Class ka kharcha', '', 'fees.view'],
+        'People and Payments' => [
+            ['staff', 'Teachers and Staff', '', 'staff.view'],
+            ['staff_attendance', 'Staff Attendance', '', 'attendance.view'],
+            ['payments', 'Receipts', '', 'fees.view'],
+            ['salary', 'Staff Salary', '', 'salary.view'],
+            ['expenses', 'Expenses', '', 'fees.view'],
         ],
-        'Padhai' => [
+        'Academics' => [
             ['homework', 'Homework', '', 'homework.view'],
-            ['exams', 'Exam aur marks', '', 'exams.view'],
-            ['notices', 'Notice · Suchna', '', 'notices.view'],
-            ['reports', 'Report dekho', '', 'reports.view'],
+            ['exams', 'Exams and Marks', '', 'exams.view'],
+            ['notices', 'Notices', '', 'notices.view'],
+            ['reports', 'Reports', '', 'reports.view'],
         ],
-        'More · Kabhi kabhi ka kaam' => [
-            ['batches', 'Batch aur time', '', 'masters.view'],
-            ['masters', 'Class aur subjects', '', 'masters.view'],
-            ['fee_plans', 'Fees kitni hai', '', 'fees.view'],
-            ['planner', 'Mahine me kya padhana hai', '', 'planner.view'],
-            ['materials', 'Notes aur files', '', 'homework.view'],
-            ['activities', 'Function aur activity', '', 'activities.view'],
-            ['tours', 'Tour aur visit', '', 'activities.view'],
-            ['rooms', 'Room aur bench', '', 'bench.view'],
-            ['seating', 'Kaun kahan baithega', '', 'bench.view'],
-            ['maintenance', 'Repair aur bacha kaam', '', 'maintenance.view'],
-            ['notifications', 'Parents ke messages', '', 'notifications.view'],
+        'More' => [
+            ['batches', 'Batches and Timings', '', 'masters.view'],
+            ['masters', 'Classes and Subjects', '', 'masters.view'],
+            ['fee_plans', 'Fee Plans', '', 'fees.view'],
+            ['planner', 'Monthly Planner', '', 'planner.view'],
+            ['materials', 'Study Material', '', 'homework.view'],
+            ['activities', 'Activities', '', 'activities.view'],
+            ['tours', 'Tours and Visits', '', 'activities.view'],
+            ['rooms', 'Rooms and Benches', '', 'bench.view'],
+            ['seating', 'Seating Plan', '', 'bench.view'],
+            ['maintenance', 'Maintenance', '', 'maintenance.view'],
+            ['notifications', 'Notifications', '', 'notifications.view'],
         ],
-        'Settings · Sirf jab zaroorat ho' => [
-            ['settings', 'Class ki settings', '', 'settings.view'],
-            ['roles', 'Kaun kya dekh sakta hai', '', 'roles.view'],
-            ['logs', 'Kisne kya kiya', '', 'logs.view'],
+        'Settings' => [
+            ['settings', 'Class Settings', '', 'settings.view'],
+            ['roles', 'Roles and Permissions', '', 'roles.view'],
+            ['logs', 'Activity Log', '', 'logs.view'],
         ],
     ];
 }
 function platformGroups(): array {
     return [
-        'Roz ka kaam' => [
+        'Daily Work' => [
             ['dashboard', 'Home', '', 'dashboard.view'],
-            ['tenants', 'Saari tuition classes', '', 'tenants.view'],
-            ['plans', 'Price plans', '', 'plans.view'],
-            ['subscriptions', 'Class ka payment', '', 'plans.view'],
+            ['tenants', 'Tuition Classes', '', 'tenants.view'],
+            ['plans', 'Price Plans', '', 'plans.view'],
+            ['subscriptions', 'Subscriptions', '', 'plans.view'],
         ],
-        'More · Kabhi kabhi ka kaam' => [
-            ['logs', 'Kisne kya kiya', '', 'logs.view'],
+        'More' => [
+            ['logs', 'Activity Log', '', 'logs.view'],
         ],
     ];
 }
@@ -100,43 +100,43 @@ function uiIcon(string $name): string {
 }
 function pageHelp(string $page): string {
     $help = [
-        'masters' => 'Ye ek baar ki setting hai. Pehle saal, phir class, phir subject banao. Roz yahan aana zaroori nahi hai.',
-        'batches' => 'Batch ka naam aur time likho. Example: Std 8 Morning, 7 se 9 baje.',
-        'rooms' => 'Room aur bench ek baar likho. Baithne ki list banate time ye apne aap kaam aayega.',
-        'students' => 'Student jodna hai to Student jodo dabao. Kisi naam par dabane se uski fees, attendance aur marks dikhenge.',
-        'inquiries' => 'Jo parent admission poochhne aaya, uska naam aur mobile yahan likh lo taaki bhool na jao.',
-        'staff' => 'Teacher ya staff ka naam, mobile aur salary yahan likho.',
-        'roles' => 'Yahan tay hota hai kaun kya dekh sakta hai. Samajh na aaye to kuch mat badlo.',
-        'users' => 'Login student aur teacher jodne par apne aap banta hai. Jo chhod gaya, sirf uska login band karo.',
-        'attendance' => 'Batch aur date chuno, har student ke aage Present ya Absent karo, phir Attendance save karo dabao.',
-        'staff_attendance' => 'Date chuno aur teacher present hai ya absent, ye bhar do. Salary me ye kaam aayega.',
-        'fees' => 'Student dhundho, Fees lo dabao, jitne paise mile wo likho. Rasid apne aap ban jayegi.',
-        'fee_plans' => 'Poori fees kitni hai aur parents kitne hisso me denge, ye yahan likho. Example: Rs 12,000, 4 hisse.',
-        'payments' => 'Saari rasidein yahan hain. Print karna ho to rasid kholo. Galti se bani ho tabhi cancel karo.',
-        'salary' => 'Mahina chuno, salary dekho, phir paise dene ke baad Paid kar do.',
-        'expenses' => 'Class ka kharcha likho, jaise kiraya, light bill ya copy kitab.',
-        'planner' => 'Is mahine kis batch me kya padhana hai, ye likho.',
-        'homework' => 'Homework do, phir kisne kiya aur kisne nahi, ye tick karo.',
-        'materials' => 'Notes aur file yahan rakho taaki student ko ek jagah mil jaye.',
-        'exams' => 'Pehle exam banao, phir marks bharo. Sab taiyaar ho tab result dikhao.',
-        'notices' => 'Students ya parents ke liye chhoti si suchna likho.',
-        'activities' => 'Function, competition ya class ki activity yahan likho.',
-        'tours' => 'Tour banao, phir jaane wale students jodo.',
-        'seating' => 'Room aur batch chuno. Kaun kahan baithega, list apne aap ban jayegi.',
-        'maintenance' => 'Jo cheez kharab hai ya kaam bacha hai, yahan likho. Ho jaye to Done kar do.',
-        'reports' => 'Kya dekhna hai aur kaun si date se kaun si date tak, ye chuno.',
-        'logs' => 'Yahan sirf dekho kisne kya kiya. Kuch badalna nahi hai.',
-        'notifications' => 'Parents ke liye rakhe messages yahan hain. Abhi yahan se SMS nahi jata.',
-        'settings' => 'Class ka naam aur basic setting yahan hai. Ek baar me ek hi cheez badlo.',
-        'profile' => 'Aapka naam aur login yahan hai.',
-        'search' => 'Student ka naam, mobile number ya rasid number likho.',
-        'custom_fields' => 'Form me extra sawal sirf tab jodo jab sach me zaroorat ho.',
-        'tenants' => 'Ye software use karne wali saari tuition classes yahan hain.',
-        'plans' => 'Classes ke price plans yahan hain.',
-        'subscriptions' => 'Kis class ne paise diye aur kiske bache hain, yahan dekho.',
+        'masters' => 'This is a one-time setup. Add the year, then classes, then subjects.',
+        'batches' => 'Enter the batch name and timing. Example: Std 8 Morning, 7 to 9 AM.',
+        'rooms' => 'Add rooms and benches once. They will be used automatically in the seating plan.',
+        'students' => 'Select Add Student to create a student. Open a student to view fees, attendance and marks.',
+        'inquiries' => 'Save admission enquiries with the parent name and mobile number.',
+        'staff' => 'Enter teacher and staff names, mobile numbers and salary details.',
+        'roles' => 'Control what each role can view and change.',
+        'users' => 'Logins are created automatically for students and staff. Suspend a login only when the person leaves.',
+        'attendance' => 'Choose the batch and date, mark each student, then save attendance.',
+        'staff_attendance' => 'Choose the date and mark staff attendance. This is used for salary.',
+        'fees' => 'Find the student, collect the fee and enter the amount received. The receipt is created automatically.',
+        'fee_plans' => 'Enter the total fee and number of instalments. Example: Rs 12,000 in 4 instalments.',
+        'payments' => 'View and print all receipts here. Cancel a receipt only if it was created by mistake.',
+        'salary' => 'Choose the month, review salary, then mark it paid after payment.',
+        'expenses' => 'Record class expenses such as rent, electricity and printing.',
+        'planner' => 'Plan what each batch will study this month.',
+        'homework' => 'Assign homework and track submissions.',
+        'materials' => 'Keep notes and files in one place for students.',
+        'exams' => 'Create the exam, enter marks, then publish the result.',
+        'notices' => 'Write a short notice for students or parents.',
+        'activities' => 'Record functions, competitions and class activities.',
+        'tours' => 'Create a tour, then add the students who will attend.',
+        'seating' => 'Choose the room and batch to create the seating plan.',
+        'maintenance' => 'Record repairs and pending work, then mark them done.',
+        'reports' => 'Choose the report and date range.',
+        'logs' => 'View who made each change. This page is read only.',
+        'notifications' => 'Parent messages are stored here. SMS is not sent from this page yet.',
+        'settings' => 'Manage the class name and basic settings.',
+        'profile' => 'Your name and login details are here.',
+        'search' => 'Enter a student name, mobile number or receipt number.',
+        'custom_fields' => 'Add extra form fields only when they are needed.',
+        'tenants' => 'All tuition classes using this software are listed here.',
+        'plans' => 'Price plans for classes are listed here.',
+        'subscriptions' => 'View class payments and pending subscriptions.',
     ];
     if (!isset($help[$page])) return '';
-    return '<div class="pagehelp"><span class="helpicon">' . uiIcon('help') . '</span><div><strong>Yahan kya karna hai:</strong> ' . e($help[$page]) . '</div></div>';
+    return '<div class="pagehelp"><span class="helpicon">' . uiIcon('help') . '</span><div><strong>What to do here:</strong> ' . e($help[$page]) . '</div></div>';
 }
 function renderHead(string $title): void {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
@@ -145,7 +145,8 @@ function renderHead(string $title): void {
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
-<link rel="stylesheet" href="assets/style.css?v=20261211g">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261211h">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -172,14 +173,14 @@ function renderLayout(string $title, string $page, callable $body): void {
     echo '<div class="main"><header class="topbar">
         <button class="iconbtn" onclick="document.getElementById(\'sidebar\').classList.toggle(\'open\')">' . uiIcon('menu') . '</button>
         <div class="crumb"><strong>' . e($title) . '</strong><span class="tenant-chip">' . e($u['tenant_name'] ?? 'Platform') . ' · ' . e($u['tenant_code'] ?? 'platform') . '</span></div>
-        <form class="globalsearch" method="get" action="?page=search"><input type="hidden" name="page" value="search"><input name="q" placeholder="Student, teacher ya rasid dhundho" value="' . e($_GET['q'] ?? '') . '"></form>
-        <div class="topactions">
-            <div class="quickadd"><button class="addbtn" aria-label="Naya kaam jodo" title="Naya kaam jodo" onclick="toggleQuickAdd()">' . uiIcon('plus') . '<span>Add</span></button>
+        <form class="globalsearch" method="get" action="?page=search"><input type="hidden" name="page" value="search"><input name="q" placeholder="Search student, teacher or receipt" value="' . e($_GET['q'] ?? '') . '"></form>
+        <label class="lang-switch" title="Language"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label><div class="topactions">
+            <div class="quickadd"><button class="addbtn" aria-label="Add new" title="Add new" onclick="toggleQuickAdd()">' . uiIcon('plus') . '<span>Add</span></button>
             <div class="quickmenu" id="quickmenu" hidden>
-                <a href="?page=students&action=add">Student jodo</a>
-                <a href="?page=fees&action=collect">Fees lo</a>
-                <a href="?page=attendance">Attendance lagao</a>
-                <a href="?page=notices&action=add">Notice likho</a>
+                <a href="?page=students&action=add">Add Student</a>
+                <a href="?page=fees&action=collect">Collect Fees</a>
+                <a href="?page=attendance">Mark Attendance</a>
+                <a href="?page=notices&action=add">Add Notice</a>
             </div></div>
             <a class="iconbtn" href="?page=notifications" title="Messages" aria-label="Messages">' . uiIcon('notifications') . '</a>
             <a class="avatar" href="?page=profile">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</a>
@@ -197,7 +198,7 @@ function renderLayout(string $title, string $page, callable $body): void {
         . '<a href="?page=fees"' . ($page === 'fees' ? ' class="active"' : '') . '>' . uiIcon('fees') . '<span>Fees</span></a>'
         . '<a href="?page=students"' . ($page === 'students' ? ' class="active"' : '') . '>' . uiIcon('students') . '<span>Students</span></a>'
         . '<a href="#" id="morebtn" onclick="openMore(event)">' . uiIcon('more') . '<span>More</span></a></nav>';
-    echo '<div class="drawer" id="moredrawer" hidden><div class="drawer-head"><strong>Saara kaam</strong><button type="button" aria-label="Menu band karo" onclick="closeMore()">' . uiIcon('close') . '</button></div><div class="drawer-body">';
+    echo '<div class="drawer" id="moredrawer" hidden><div class="drawer-head"><strong>All Features</strong><button type="button" aria-label="Close menu" onclick="closeMore()">' . uiIcon('close') . '</button></div><div class="drawer-body">';
     foreach ($groups as $gname => $items) {
         $advanced = str_starts_with($gname, 'More') || str_starts_with($gname, 'Settings'); $visibleSlugs = array_column($items, 0); if ($advanced) echo '<details class="drawer-more"' . (in_array($page, $visibleSlugs, true) ? ' open' : '') . '><summary>' . e($gname) . '</summary>'; else echo '<h4>' . e($gname) . '</h4>';
         foreach ($items as [$slug, $label, $icon, $perm]) {
@@ -206,8 +207,8 @@ function renderLayout(string $title, string $page, callable $body): void {
         if ($advanced) echo '</details>';
     }
     echo '</div></div>';
-    echo '<div id="offlineBanner" class="offline" hidden>Internet band hai. Dekh sakte ho, par fees aur marks internet aane par hi save honge.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/app.js?v=20261211g"></script></body></html>';
+    echo '<div id="offlineBanner" class="offline" hidden>You are offline. You can view pages, but fees and marks will save only when the internet returns.</div>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211h"></script><script src="assets/app.js?v=20261211h"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
@@ -220,11 +221,11 @@ function statusBadge(string $status): string {
         'active' => 'success', 'pending' => 'warning', 'partial' => 'warning', 'late' => 'warning',
         'inprogress' => 'warning', 'open' => 'warning', 'absent' => 'danger', 'overdue' => 'danger',
         'cancelled' => 'danger', 'closed' => 'muted', 'draft' => 'muted', 'leave' => 'info', 'halfday' => 'warning'];
-    $words=['paid'=>'Paise mil gaye','present'=>'Present','done'=>'Ho gaya','approved'=>'Manzoor','active'=>'Chalu','pending'=>'Bacha hai','partial'=>'Kuch bacha hai','late'=>'Late','inprogress'=>'Chal raha hai','open'=>'Bacha hai','absent'=>'Absent','overdue'=>'Date nikal gayi','cancelled'=>'Cancel','closed'=>'Band','draft'=>'Abhi taiyaar nahi','leave'=>'Chhutti','halfday'=>'Aadha din']; return badge($words[strtolower($status)] ?? ucfirst($status), $map[strtolower($status)] ?? 'info');
+    $words=['paid'=>'Paid','present'=>'Present','done'=>'Done','approved'=>'Approved','active'=>'Active','pending'=>'Pending','partial'=>'Partially Paid','late'=>'Late','inprogress'=>'In Progress','open'=>'Pending','absent'=>'Absent','overdue'=>'Overdue','cancelled'=>'Cancelled','closed'=>'Closed','draft'=>'Draft','leave'=>'Leave','halfday'=>'Half Day']; return badge($words[strtolower($status)] ?? ucfirst($status), $map[strtolower($status)] ?? 'info');
 }
 function emptyState(string $msg, string $cta = ''): string {
     return '<div class="empty"><div class="empty-icon">' . uiIcon('empty') . '</div><p>' . e($msg) . '</p>' . $cta . '</div>';
 }
-function backLink(string $page, string $label = 'Wapas list par'): string {
+function backLink(string $page, string $label = 'Back to list'): string {
     return '<p><a href="?page=' . e($page) . '">← ' . e($label) . '</a></p>';
 }
