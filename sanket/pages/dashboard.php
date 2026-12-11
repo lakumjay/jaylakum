@@ -1,21 +1,21 @@
 <?php
 // Role-aware dashboards. Every number below comes from the live database.
 function dashStat(string $icon, string $label, string $value, string $sub, string $href): string {
-    return '<a class="kpi dash-stat" href="' . e($href) . '"><span class="dash-icon">' . uiIcon($icon) . '</span><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small><span class="dash-open">Kholo ›</span></a>';
+    return '<a class="kpi dash-stat" href="' . e($href) . '"><span class="dash-icon">' . uiIcon($icon) . '</span><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small><span class="dash-open">Open ›</span></a>';
 }
 function dashQuickActions(): void {
     $actions = [
-        ['attendance','Attendance lagao','Present ya absent bharo','?page=attendance','attendance.view'],
-        ['fees','Fees lo','Rasid apne aap banegi','?page=fees&action=collect','fees.view'],
-        ['students','Student jodo','Naye student ka naam likho','?page=students&action=add','students.view'],
-        ['inquiries','Naya admission','Parent ka naam aur mobile','?page=inquiries','students.view'],
+        ['attendance','Mark Attendance','Mark present or absent','?page=attendance','attendance.view'],
+        ['fees','Collect Fees','Receipt is created automatically','?page=fees&action=collect','fees.view'],
+        ['students','Add Student','Enter the new student details','?page=students&action=add','students.view'],
+        ['inquiries','New Admissions','Parent name and mobile','?page=inquiries','students.view'],
     ];
     $out = '';
     foreach ($actions as [$icon,$label,$sub,$href,$perm]) {
         if (!can($perm)) continue;
         $out .= '<a class="quick-tile" href="' . e($href) . '"><span class="quick-icon">' . uiIcon($icon) . '</span><span><strong>' . e($label) . '</strong><small>' . e($sub) . '</small></span></a>';
     }
-    if ($out) echo '<section class="dash-section"><h2>Roz ka kaam</h2><div class="quick-grid">' . $out . '</div></section>';
+    if ($out) echo '<section class="dash-section"><h2>Daily Work</h2><div class="quick-grid">' . $out . '</div></section>';
 }
 
 function dashAllFeatures(): void {
@@ -26,7 +26,7 @@ function dashAllFeatures(): void {
             $out .= '<a class="feature-tile" href="?page=' . e($slug) . '"><span class="feature-icon">' . uiIcon($slug) . '</span><span>' . e($label) . '</span></a>';
         }
     }
-    if ($out) echo '<section class="dash-section"><h2>Saare features</h2><div class="feature-grid">' . $out . '</div></section>';
+    if ($out) echo '<section class="dash-section"><h2>All Features</h2><div class="feature-grid">' . $out . '</div></section>';
 }
 function pageDashboard(): void {
     $u = currentUser(); $tid = tenantId();
@@ -57,7 +57,7 @@ function pageDashboard(): void {
         $notices = q('SELECT title, publish_date FROM notices WHERE tenant_id=? AND deleted_at IS NULL ORDER BY publish_date DESC LIMIT 5', [$tid]);
         $attMarked = (int)($att['c'] ?? 0); $attPresent = (int)($att['p'] ?? 0);
         $attTodayPct = $attMarked ? (int)round($attPresent / $attMarked * 100) : 0;
-        echo '<div class="dash-top"><div><h1>Namaste, ' . e($u['name'] ?? '') . '</h1><p>' . e(date('l, d F')) . ' · ' . $attPresent . ' present · ' . money($collToday) . ' fees aayi</p></div><span class="dash-pct">' . $attTodayPct . '%<small>attendance</small></span></div>';
+        echo '<div class="dash-top"><div><h1>Hello, ' . e($u['name'] ?? '') . '</h1><p>' . e(date('l, d F')) . ' · ' . $attPresent . ' present · ' . money($collToday) . ' fees collected</p></div><span class="dash-pct">' . $attTodayPct . '%<small>attendance</small></span></div>';
         if (!in_array($role, ['student','parent'], true)) dashQuickActions();
         if ($role === 'teacher') {
             echo '<div class="grid kpis">' . kpi('My Students', (string)$students) . kpi("Today's Attendance", ($att['p'] ?? 0) . ' / ' . ($att['c'] ?? 0) . ' present') . kpi('Notices', (string)count($notices)) . '</div>';
@@ -77,17 +77,17 @@ function pageDashboard(): void {
             $dueToday = (int)(q1('SELECT COUNT(*) c FROM student_fees WHERE tenant_id=? AND status IN ("pending","partial") AND due_date=CURDATE() AND deleted_at IS NULL', [$tid])['c'] ?? 0);
             $homeworkDue = (int)(q1('SELECT COUNT(*) c FROM homeworks WHERE tenant_id=? AND due_date=CURDATE() AND deleted_at IS NULL', [$tid])['c'] ?? 0);
             echo '<div class="grid kpis dash-kpis">'
-                . dashStat('students','Students',(string)$students,$batches . ' batches me padh rahe hain','?page=students')
-                . dashStat('attendance','Aaj Attendance',$attPresent . ' / ' . $attMarked,$attMarked ? $attTodayPct . '% present hain' : 'Abhi attendance nahi bhari','?page=attendance')
-                . dashStat('fees','Aaj Fees Aayi',money($collToday),'Aaj ki asal receipts se','?page=payments')
-                . dashStat('payments','Fees Pending',money($pending),$overdue . ' fees ke hisse late hain','?page=fees&filter=overdue')
+                . dashStat('students','Students',(string)$students,$batches . ' batches','?page=students')
+                . dashStat('attendance','Attendance Today',$attPresent . ' / ' . $attMarked,$attMarked ? $attTodayPct . '% present' : 'Attendance not marked yet','?page=attendance')
+                . dashStat('fees','Fees Today',money($collToday),'From receipts today','?page=payments')
+                . dashStat('payments','Pending Fees',money($pending),$overdue . ' overdue instalments','?page=fees&filter=overdue')
                 . '</div>';
             dashAllFeatures();
             // Monthly collection bar chart (plain CSS, last 6 months)
             $months = q('SELECT DATE_FORMAT(pay_date, "%b %Y") m, DATE_FORMAT(pay_date, "%Y-%m") k, SUM(amount) s FROM payments WHERE tenant_id=? AND status="paid" AND pay_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND deleted_at IS NULL GROUP BY k ORDER BY k', [$tid]);
             $max = 1; foreach ($months as $m) $max = max($max, (float)$m['s']);
-            echo '<div class="grid cards dash-charts"><div class="card"><h2>Pichhle 6 mahine ki fees</h2><div class="bars" style="margin-top:12px">';
-            if (!$months) echo '<p class="muted">Pichhle 6 mahine me fees nahi aayi hai.</p>';
+            echo '<div class="grid cards dash-charts"><div class="card"><h2>Fees in the Last 6 Months</h2><div class="bars" style="margin-top:12px">';
+            if (!$months) echo '<p class="muted">No fees were collected in the last 6 months.</p>';
             foreach ($months as $m) {
                 $w = round(((float)$m['s'] / $max) * 100);
                 echo '<div class="bar-row"><span>' . e($m['m']) . '</span><div class="bar-track"><div class="bar-fill" style="width:' . $w . '%"></div></div><span>' . money((float)$m['s']) . '</span></div>';
@@ -95,8 +95,8 @@ function pageDashboard(): void {
             echo '</div></div>';
             // Attendance last 7 days
             $days = q('SELECT att_date d, COUNT(*) c, SUM(status="present") p FROM student_attendance WHERE tenant_id=? AND att_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND deleted_at IS NULL GROUP BY att_date ORDER BY att_date', [$tid]);
-            echo '<div class="card"><h2>Pichhle 7 din ki attendance</h2><div class="bars" style="margin-top:12px">';
-            if (!$days) echo '<p class="muted">Pichhle 7 din attendance nahi bhari hai.</p>';
+            echo '<div class="card"><h2>Attendance in the Last 7 Days</h2><div class="bars" style="margin-top:12px">';
+            if (!$days) echo '<p class="muted">Attendance was not marked in the last 7 days.</p>';
             foreach ($days as $d) {
                 $w = $d['c'] ? round(($d['p'] / $d['c']) * 100) : 0;
                 echo '<div class="bar-row"><span>' . e(date('d M', strtotime($d['d']))) . '</span><div class="bar-track"><div class="bar-fill" style="width:' . $w . '%"></div></div><span>' . $w . '%</span></div>';
@@ -104,11 +104,11 @@ function pageDashboard(): void {
             echo '</div></div></div>';
             $recentPayments = q('SELECT p.amount,p.pay_date,p.receipt_no,s.full_name FROM payments p JOIN students s ON s.id=p.student_id WHERE p.tenant_id=? AND p.status="paid" AND p.deleted_at IS NULL ORDER BY p.pay_date DESC,p.id DESC LIMIT 3', [$tid]);
             $dueList = q('SELECT s.full_name,(f.amount-f.paid_amount-f.discount+f.late_fee) due,f.due_date FROM student_fees f JOIN students s ON s.id=f.student_id WHERE f.tenant_id=? AND f.status IN ("pending","partial") AND f.deleted_at IS NULL ORDER BY f.due_date ASC LIMIT 3', [$tid]);
-            echo '<div class="grid cards dash-lists"><div class="card"><h2>Haal ki fees receipts</h2>';
-            if (!$recentPayments) echo emptyState('Abhi koi receipt nahi bani hai.');
+            echo '<div class="grid cards dash-lists"><div class="card"><h2>Recent Fee Receipts</h2>';
+            if (!$recentPayments) echo emptyState('No receipts yet.');
             foreach ($recentPayments as $r) echo '<div class="mini-row"><span><strong>' . e($r['full_name']) . '</strong><small>' . e($r['receipt_no']) . ' · ' . ddmmyyyy($r['pay_date']) . '</small></span><b>' . money((float)$r['amount']) . '</b></div>';
-            echo '</div><div class="card"><h2>Sabse pehle due fees</h2>';
-            if (!$dueList) echo emptyState('Koi fee pending nahi hai.');
+            echo '</div><div class="card"><h2>Earliest Due Fees</h2>';
+            if (!$dueList) echo emptyState('No pending fees.');
             foreach ($dueList as $r) echo '<div class="mini-row"><span><strong>' . e($r['full_name']) . '</strong><small>Due ' . ddmmyyyy($r['due_date']) . '</small></span><b class="due-amount">' . money((float)$r['due']) . '</b></div>';
             echo '</div></div>';
         }
