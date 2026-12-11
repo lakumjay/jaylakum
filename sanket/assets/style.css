@@ -552,3 +552,40 @@ td.card-actions{white-space:nowrap}
  .logincard{padding:22px 18px}
  .profile-summary{align-items:flex-start}.profile-logout{width:100%;min-height:46px}
 }
+
+/* Date filters, totals and filtered exports (20261211k). */
+.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}
+.content a.chip{display:inline-flex;align-items:center;min-height:34px;padding:6px 13px;border-radius:999px;background:#fff;color:#16324F;font-size:12.5px;font-weight:700;text-decoration:none;box-shadow:var(--shadow-card);white-space:nowrap}
+.content a.chip-active{background:#087F83;color:#fff}
+.filter-bar{align-items:flex-end}
+.filter-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.filter-field>span{font-size:11px;font-weight:700;letter-spacing:.02em;color:#6E6E73}
+.filter-field input,.filter-field select{width:100%}
+.summary-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 9px}
+.summary-strip>div{flex:1 1 140px;background:#fff;border-radius:14px;padding:10px 13px;box-shadow:var(--shadow-card);min-width:0}
+.summary-strip span{display:block;font-size:11px;font-weight:700;color:#6E6E73}
+.summary-strip strong{display:block;font-size:16px;color:#16324F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.export-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 11px}
+tfoot td{background:#EEF3F6}
+@media(max-width:760px){
+ .filter-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .filter-bar .filter-field input,.filter-bar .filter-field select{min-height:46px;font-size:16px}
+ .filter-bar .btn{min-height:44px;justify-content:center}
+ .summary-strip>div{flex:1 1 42%}
+ .summary-strip strong{font-size:14.5px}
+ .export-row .btn{flex:1 1 auto;justify-content:center;min-height:40px}
+ .export-row>span{flex:1 1 100%}
+}
+@media print{.preset-row,.export-row,.filter-bar{display:none!important}}
+.salary-box{background:#F2F7F7;border:1px solid #D7E8E8;border-radius:14px;padding:12px}
+.salary-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:7px 0 11px}
+.salary-option{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1.5px solid #DCDCE1;border-radius:12px;padding:10px;cursor:pointer;min-width:0}
+.salary-option input{width:18px;height:18px;min-height:18px;flex:0 0 18px;margin-top:2px;accent-color:#087F83}
+.salary-option strong,.salary-option small{display:block}.salary-option small{color:#6E6E73;font-size:11.5px;line-height:1.35;margin-top:2px}
+.salary-option:has(input:checked){border-color:#087F83;background:#E8F5F5}
+.salary-rate{max-width:360px}.salary-rate label{display:block;margin-bottom:5px}.salary-rate p{margin:6px 0 0}
+@media(max-width:760px){.salary-options{grid-template-columns:1fr}.salary-option{min-height:52px}.salary-rate{max-width:none}}
+.filter-field input,.filter-field select{flex:none;height:42px}
+.salary-box .salary-option{flex-direction:row}
+@media(max-width:760px){.filter-field input,.filter-field select{height:46px}.summary-strip strong{white-space:normal}}
+.salary-box .salary-option{display:flex;margin:0}
