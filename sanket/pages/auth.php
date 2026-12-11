@@ -67,7 +67,7 @@ function pageLogin(): void {
         <button class="btn btn-primary" style="width:100%;justify-content:center">Login</button></form>
         <p style="text-align:center;margin-top:12px"><a href="?page=forgot">Forgot password?</a></p>
         <p class="muted small" style="text-align:center">Use the login ID and password given by your class.</p>
-    </div></div><script src="assets/i18n.js?v=20261211i"></script><script src="assets/app.js?v=20261211i"></script></body></html>';
+    </div></div><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
 }
 
 // Logout: destroy the session and go back to login.
@@ -123,7 +123,7 @@ function pageForgot(): void {
         <div class="field"><label>OTP (6 digit) *</label><input name="otp" maxlength="6" required></div>
         <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" required minlength="8"></div>
         <button class="btn btn-primary">Reset password</button></form>
-        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211i"></script><script src="assets/app.js?v=20261211i"></script></body></html>';
+        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
 }
 
 function pageProfile(): void {
@@ -141,11 +141,12 @@ function pageProfile(): void {
         header('Location: ?page=profile'); exit;
     }
     renderLayout('My Profile', 'profile', function () use ($u) {
-        echo '<div class="card"><h2>' . e($u['name']) . '</h2><p class="muted">' . e($u['role_name']) . ' · ' . e($u['tenant_name'] ?? 'Platform') . ' · Login ID: ' . e($u['login_id']) . '</p>
-        <p>Email: ' . e($u['email'] ?? '-') . ' · Mobile: ' . e($u['mobile'] ?? '-') . ' · Last login: ' . e($u['last_login_at'] ?? '-') . '</p></div>';
-        echo '<div class="card" style="margin-top:16px"><h2>Change password</h2><form method="post">' . csrfField() . '
-        <div class="field"><label>Current password *</label><input type="password" name="current_password" required></div>
-        <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" required minlength="8"></div>
+        echo '<div class="profile-page"><div class="card profile-summary"><span class="profile-avatar">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</span><div><h2>' . e($u['name']) . '</h2><p class="muted">' . e($u['role_name']) . ' · ' . e($u['tenant_name'] ?? 'Platform') . ' · Login ID: ' . e($u['login_id']) . '</p>
+        <p>Email: ' . e($u['email'] ?? '-') . ' · Mobile: ' . e($u['mobile'] ?? '-') . ' · Last login: ' . e($u['last_login_at'] ?? '-') . '</p></div></div>';
+        echo '<div class="card profile-password"><h2>Change password</h2><form method="post">' . csrfField() . '
+        <div class="field"><label>Current password *</label><input type="password" name="current_password" autocomplete="current-password" required></div>
+        <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" autocomplete="new-password" required minlength="8"></div>
         <button class="btn btn-primary">Change password</button></form></div>';
+        echo '<a class="logout-btn profile-logout" href="?page=logout">' . uiIcon('logout') . '<span>Logout</span></a></div>';
     });
 }
