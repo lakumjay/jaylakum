@@ -538,3 +538,16 @@ Object.assign(window.SANKET_I18N,{
 "Salary amount / rate (Rs) *":["वेतन राशि / दर (Rs) *","પગાર રકમ / દર (Rs) *"],
 "Select Per Hour, Per Day or Monthly, then enter the amount.":["प्रति घंटा, प्रति दिन या मासिक चुनें, फिर राशि डालें।","કલાક દીઠ, દિવસ દીઠ કે માસિક પસંદ કરો, પછી રકમ નાખો."]
 });
+Object.assign(window.SANKET_I18N,{
+"My Student":["मेरा छात्र","મારો વિદ્યાર્થી"],"Backup and Restore":["बैकअप और रिस्टोर","બેકઅપ અને રિસ્ટોર"],
+"Deleted Records":["हटाए गए रिकॉर्ड","કાઢેલા રેકોર્ડ"],"Restore":["वापस लाएं","પાછું લાવો"],
+"Import Students from Excel":["Excel से छात्र लाएं","Excel માંથી વિદ્યાર્થી લાવો"],
+"Import from Excel":["Excel से लाएं","Excel માંથી લાવો"],"Import Students":["छात्र लाएं","વિદ્યાર્થી લાવો"],
+"Download class backup":["क्लास बैकअप डाउनलोड करें","ક્લાસ બેકઅપ ડાઉનલોડ કરો"],
+"Download Excel template":["Excel टेम्पलेट डाउनलोड करें","Excel ટેમ્પલેટ ડાઉનલોડ કરો"],
+"Import students":["छात्र इंपोर्ट करें","વિદ્યાર્થી ઇમ્પોર્ટ કરો"],
+"← Previous":["← पिछला","← પાછલું"],"Next →":["अगला →","આગળ →"],
+"For your safety, a password code is never shown on this screen.":["आपकी सुरक्षा के लिए पासवर्ड कोड इस स्क्रीन पर कभी नहीं दिखता।","તમારી સુરક્ષા માટે પાસવર્ડ કોડ આ સ્ક્રીન પર ક્યારેય દેખાતો નથી."],
+"Please ask your class admin to reset your password, then change it after you login.":["कृपया अपने क्लास एडमिन से पासवर्ड रीसेट करवाएं, फिर लॉगिन के बाद बदल लें।","કૃપા કરી તમારા ક્લાસ એડમિન પાસે પાસવર્ડ રીસેટ કરાવો, પછી લોગિન બાદ બદલી લો."],
+"Back to login":["लॉगिन पर वापस","લોગિન પર પાછા"]
+});
