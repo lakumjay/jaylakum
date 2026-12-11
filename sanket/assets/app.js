@@ -55,7 +55,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
       if (!grid || form.querySelector('.formsteps')) return;
       var steps = document.createElement('div');
       steps.className = 'formsteps';
-      steps.innerHTML = '<span><b>1</b> Fill the details</span><span><b>2</b> Check once</span><span><b>3</b> Tap Save</span>';
+      steps.innerHTML = '<span><b>1</b> Details bharo</span><span><b>2</b> Ek baar dekho</span><span><b>3</b> Neeche wala button dabao</span>';
       form.insertBefore(steps, form.firstChild);
     });
     document.querySelectorAll('button.btn-danger, button').forEach(function (btn) {
@@ -63,8 +63,8 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
       var form = btn.closest('form');
       if (!form || form.getAttribute('onsubmit')) return; // delete forms already ask
       var question = '';
-      if (/cancel receipt/i.test(label)) question = 'Cancel this receipt? The receipt will stay in the list, marked cancelled.';
-      else if (/^suspend$/i.test(label)) question = 'Stop this login? This person will not be able to login until you start it again.';
+      if (/cancel receipt/i.test(label)) question = 'Kya ye rasid cancel kar du? Rasid list me rahegi, par cancel likha aayega.';
+      else if (/^suspend$/i.test(label)) question = 'Kya iska login band kar du? Phir ye login nahi kar payega.';
       if (!question) return;
       btn.addEventListener('click', function (e) { if (!confirm(question)) e.preventDefault(); });
     });
@@ -72,6 +72,142 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
     document.addEventListener('click', function (e) {
       var side = document.getElementById('sidebar');
       if (side && side.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('.iconbtn')) side.classList.remove('open');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+
+
+// Roz ki bhasha: display words only. Database values, field names, routes and
+// saved data are never changed.
+(function () {
+  var exact = {
+    'Dashboard':'Home · Aaj ka kaam','Student Attendance':'Attendance lagao','Staff Attendance':'Teacher attendance',
+    'Classes & Subjects':'Class aur subjects','Batches':'Batch aur time','Rooms & Benches':'Room aur bench',
+    'New Admissions':'Naya admission','Staff & Teachers':'Teachers aur staff','Who Can Use What':'Kaun kya dekh sakta hai',
+    'Fees':'Fees lo','Fee Amounts':'Fees kitni hai','Payments & Receipts':'Receipts · Rasid','Staff Salary':'Staff ki salary',
+    'Expenses':'Class ka kharcha','Monthly Plan':'Mahine me kya padhana hai','Notes & Files':'Notes aur files',
+    'Exams & Results':'Exam aur marks','Notices':'Notice · Suchna','Activities':'Function aur activity','Tours & Visits':'Tour aur visit',
+    'Bench Seating':'Kaun kahan baithega','Repairs & Work':'Repair aur bacha kaam','Reports':'Report dekho',
+    'Recent Activity':'Kisne kya kiya','Notifications':'Parents ke messages','Settings':'Class ki settings','Logins':'Login band ya chalu karo',
+    'Academic Year':'Padhai ka saal','Academic year':'Padhai ka saal','Branch':'Class ki jagah','Branch name':'Jagah ka naam',
+    'Medium':'Kis bhasha me padhai','Standard':'Class · Std','Stream':'Arts, Commerce ya Science','Subject':'Subject · Vishay',
+    'Fee Head':'Fees kis cheez ki hai','Fee head':'Fees kis cheez ki hai','Fee head name':'Fees kis cheez ki hai','Fee Plan':'Poori fees',
+    'Installments':'Fees ke hisse','Installments count':'Kitne hisso me fees denge','Installment':'Fees ka hissa','Inst.':'Hissa',
+    'Maintenance Ticket':'Repair ka kaam','Custom Field':'Form me extra sawal','Tenant (class) ID':'Class ka number',
+    'Tuition Class':'Tuition class','Subscription':'Class ka payment','Subscriptions':'Class ka payment','Permissions':'Kya kar sakta hai',
+    'Role':'Kaam kya hai','Role name':'Naam','New role':'Naya kaam banao','Module':'Page','Activity Logs':'Kisne kya kiya',
+    'Danger zone':'Dhyaan se','Capacity':'Kitne student aa sakte hain','Sort order':'List me kaun sa number','Code':'Chhota naam',
+    'Subject code':'Subject ka chhota naam','Current year (1 = yes)':'Kya ye is saal hai? 1 matlab haan','Active (1 = yes)':'Chalu hai? 1 matlab haan',
+    'Audience':'Kiske liye hai','Batch (for class audience)':'Kaun sa batch','Category (rent, electricity, printing...)':'Kharcha kis cheez ka hai',
+    'Category (sports, cultural, academic...)':'Activity kis type ki hai','Source (walk-in, referral...)':'Parent ko class ka kaise pata chala',
+    'Reference no (required unless Cash)':'UPI ya bank ka number, cash ho to khali chhodo','Discount reason (required if discount > 0)':'Discount kyun diya',
+    'Subjects / classes (teacher: required, hold Ctrl to pick many)':'Teacher kya padhayega','Photo (jpg/png, max 2 MB)':'Photo chuno',
+    'Class code / subdomain (a-z, 0-9, hyphen)':'Class ka chhota English naam','Options (comma separated, for select/radio, min 2)':'Jawab ke options, comma laga kar',
+    'Label':'Sawal','Default value':'Pehle se kya likha aaye','Min value':'Sabse kam','Max value':'Sabse zyada','Section':'Form ka hissa',
+    'Gross':'Poori salary','Net Pay':'Haath me dene wali salary','Deduction (Rs)':'Kaate hue paise (Rs)','Advance (Rs)':'Pehle diye paise (Rs)',
+    'Bonus (Rs)':'Extra paise (Rs)','Mode':'Paise kaise mile','Type / Rate':'Salary kaise milegi','Daily wage':'Roz ke paise','Per lecture':'Har lecture ke paise',
+    'Obtained marks':'Kitne marks mile','Total marks':'Poore marks','Passing marks':'Pass hone ke marks','Publish date':'Dikhane ki date',
+    'Assign date':'Dene ki date','Due date':'Aakhri date','Due':'Bacha hai','Expiry date':'Khatm hone ki date','Expiry':'Khatm hone ki date',
+    'Start date':'Shuru ki date','End date':'Khatm ki date','Start time':'Shuru ka time','End time':'Khatm ka time','Joining date':'Judne ki date',
+    'Check in':'Aane ka time','Check out':'Jaane ka time','Session':'Subah ya shaam','Priority':'Kitna zaroori hai','Assigned to (staff)':'Kaam kisko diya',
+    'Issue':'Kya kharab hai','Item':'Kaun si cheez','Cost (Rs)':'Kitna kharcha hua (Rs)','Venue':'Jagah','Place':'Jagah','Consent':'Parent ki haan',
+    'Members':'Jaane wale students','Submissions':'Kisne homework kiya','Submitted':'Kar diya','Checked':'Dekh liya','Remark':'Note',
+    'Result / winner / remark':'Result ya note','Vehicle / transport':'Gaadi','Fee per student (Rs)':'Ek student ke paise (Rs)',
+    'Seats':'Kitni jagah hai','Seats per bench (1-4)':'Ek bench par kitne student','Rows (1-30)':'Kitni line','Columns (1-30)':'Har line me kitne bench',
+    'Benches per room':'Room me bench','Assign rule':'Baithane ka tareeka','Auto-assign seats':'Baithne ki list banao','Load seating chart':'Baithne ki list dekho',
+    'Load students':'Students lao','Load staff':'Teachers lao','Load month':'Mahina dekho','All Present':'Sab present kar do','All Absent':'Sab absent kar do',
+    'Save':'Save kar do','Save attendance':'Attendance save karo','Save staff attendance':'Teacher attendance save karo','Save student':'Student save karo',
+    'Save staff':'Teacher save karo','Save marks':'Marks save karo','Save installments':'Fees ke hisse save karo','Save payroll':'Salary save karo',
+    'Save permissions':'Ye setting save karo','Save field':'Sawal jod do','Save submissions':'Homework ki list save karo',
+    'Confirm payment & generate receipt':'Paise mil gaye, rasid banao','Cancel receipt':'Rasid cancel karo','Mark as paid':'Paise de diye',
+    'Run report':'Report dikhao','Print / PDF':'Print karo','Print list':'List print karo','Print receipt':'Rasid print karo',
+    'Print slip':'Salary slip print karo','Print marksheet':'Marksheet print karo','Print ID Card':'ID card print karo','Print chart':'List print karo',
+    'Create role':'Naya kaam banao','Edit permissions':'Badlo','Suspend':'Login band karo','Activate':'Login chalu karo','Edit':'Badlo','Delete':'Hata do',
+    'Actions':'Kya karna hai','Action':'Kya kiya','Detail':'Jaankari','Details':'Jaankari','Status':'Haal','User':'Aadmi','Time':'Time',
+    'Name':'Naam','Student name':'Student ka naam','Parent name':'Parent ka naam','Owner name':'Malik ka naam','Class name':'Class ka naam',
+    'Room name':'Room ka naam','Subject name':'Subject ka naam','Exam name':'Exam ka naam','Plan name':'Naam','Activity name':'Activity ka naam',
+    'Mobile':'Mobile number','Mobile (10 digit)':'Mobile number, 10 ank','Address':'Pata','Email':'Email','Date':'Date','Amount':'Paise',
+    'Amount (Rs)':'Paise (Rs)','Total amount (Rs)':'Poore paise (Rs)','Fee paid (Rs)':'Diye hue paise (Rs)','Expense total (Rs)':'Kul kharcha (Rs)',
+    'Discount':'Discount · Kam kiye paise','Late Fee':'Late fees','Paid':'Paise mil gaye','Pending':'Bacha hai','Cancelled':'Cancel',
+    'Active':'Chalu','Inactive':'Band','Open':'Bacha hai','Closed':'Band','Done':'Ho gaya','In progress':'Chal raha hai','New':'Naya',
+    'High':'Bahut zaroori','Low':'Kam zaroori','Male':'Ladka','Female':'Ladki','Morning':'Subah','Afternoon':'Dopahar','Evening':'Shaam',
+    'Full day':'Poora din','Half day':'Aadha din','Daily':'Roz','Weekly':'Har hafte','Monthly':'Har mahine','Hourly':'Har ghante',
+    'Teacher':'Teacher','Student':'Student','Parent':'Parent','Class teacher':'Batch ka teacher','Admission No':'Admission number',
+    'Last login':'Aakhri baar login','Login ID':'Login naam','Current password':'Abhi wala password','New password (min 8)':'Naya password, kam se kam 8 akshar',
+    'Change password':'Password badlo','Forgot password':'Password bhool gaye?','Reset password':'Naya password rakho','Send OTP':'OTP bhejo',
+    'Search':'Dhundho','Filter':'Dikhao','All':'Sab','From':'Kab se','To':'Kab tak','From date':'Kab se','To date':'Kab tak',
+    'Report':'Kya dekhna hai','Title':'Naam','Topic':'Kya padhana hai','Chapter':'Chapter','Note':'Note','Message':'Message',
+    'Reminder text':'Parent ko kya likhna hai','Overdue fee reminders (auto list)':'Jinki fees late hai','Study Material':'Notes aur files',
+    'Planner Topic':'Padhane ka topic','Inquiry':'Naya admission','Expense':'Kharcha','Notice':'Suchna','Homework':'Homework','Tour':'Tour',
+    'Exam':'Exam','Grade':'Grade','Marksheet':'Marksheet','Receipt':'Rasid','Receipts':'Rasidein','Salary':'Salary','Final':'Aakhri',
+    'Left':'Chhod gaya','Admitted':'Admission ho gaya','Follow-up':'Phir baat karni hai','Expired':'Date nikal gayi','Suspended':'Band hai',
+    'Attended':'Aaya tha','Present':'Present','Absent':'Absent','Late':'Late','Leave':'Chhutti','Other':'Kuch aur','Office':'Office ka kaam',
+    'Text':'Chhota jawab','Textarea':'Lamba jawab','Number':'Number','Select':'List se chuno','Checkbox':'Tick karo','Radio':'Ek chuno',
+    'Multi-select':'Kai chuno','File':'File','Image':'Photo','Document':'File','Video link':'Video ka link','Video / file URL (if no upload)':'Video ya file ka link',
+    'Features':'Kya kya milega','Student limit':'Kitne student rakh sakte hain','Duration (days)':'Kitne din','Price (Rs)':'Price (Rs)',
+    'Month (YYYY-MM)':'Mahina','Pay date':'Paise dene ki date','Reason':'Wajah','Type':'Type','Class':'Class','Bench':'Bench','Seat':'Jagah',
+    'Tenant Id':'Class','Plan Id':'Plan','Standard Id':'Class','Stream Id':'Arts, Commerce ya Science','Batch Id':'Batch','Room Id':'Room',
+    'Fee Head Id':'Fees kis cheez ki hai','Installments Count':'Fees ke hisse','Total Amount':'Poore paise','Is Current':'Is saal','Sort Order':'Number',
+    'Start Time':'Shuru ka time','End Time':'Khatm ka time','Expiry Date':'Khatm hone ki date','Owner Name':'Malik ka naam','Start Date':'Shuru ki date','End Date':'Khatm ki date'
+  };
+  var phrases = [
+    [/installments/gi,'fees ke hisse'],[/installment/gi,'fees ka hissa'],[/payroll/gi,'salary'],
+    [/maintenance ticket/gi,'repair ka kaam'],[/maintenance/gi,'repair'],[/permissions/gi,'kya kar sakta hai'],
+    [/permission/gi,'ijazat'],[/activity logs/gi,'kisne kya kiya'],[/audit trail/gi,'kisne kya kiya'],
+    [/tenant/gi,'class'],[/masters/gi,'class aur subjects'],[/custom fields/gi,'form ke extra sawal'],
+    [/custom field/gi,'form ka extra sawal'],[/server-side checks apply on every request\.?/gi,''],
+    [/module\.action/gi,'page ka kaam'],[/soft delete: records are hidden, not wiped/gi,'jaankari chhup jayegi, poori mitegi nahi']
+  ];
+  function simple(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return text;
+    var star = /\s\*$/.test(trimmed);
+    var key = trimmed.replace(/\s\*$/,'');
+    var out = exact[key] || key;
+    phrases.forEach(function (r) { out = out.replace(r[0], r[1]); });
+    return text.replace(trimmed, out + (star ? ' *' : ''));
+  }
+  var hints = {
+    full_name:'Example: Aarav Patel', name:'Poora naam likho', parent_name:'Mummy ya papa ka naam',
+    parent_mobile:'10 ank ka mobile. Example: 9876543210', mobile:'10 ank ka mobile. Example: 9876543210',
+    email:'Example: naam@example.com', amount:'Sirf number likho. Example: 3000', total_amount:'Poori fees. Example: 12000',
+    installments_count:'Example: 4 matlab fees 4 hisso me', capacity:'Example: 30', address:'Ghar ya class ka pata',
+    dob:'Student ki janm date', joining_date:'Class me aane ki date', due_date:'Is date tak paise ya kaam hona hai',
+    start_time:'Example: subah 7 baje', end_time:'Example: subah 9 baje', rate:'Sirf number likho',
+    discount:'Discount nahi hai to 0 rakho', late_fee:'Late fees nahi hai to 0 rakho', bonus:'Extra paise nahi hain to 0 rakho',
+    deduction:'Paise nahi kaatne to 0 rakho', advance:'Pehle paise nahi diye to 0 rakho', total_marks:'Example: 100',
+    passing_marks:'Example: 35', title:'Chhota aur saaf naam likho', message:'Parent ko samajh aaye, itni simple bhasha rakho',
+    issue:'Example: Fan nahi chal raha', item:'Example: Room 2 ka fan', category:'Example: Kiraya ya light bill',
+    reference_no:'Cash ho to khali chhodo', sort_order:'Chhota number pehle dikhega', code:'Chhota English naam. Example: maths'
+  };
+  function ready() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) {
+      var parent = walker.currentNode.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|TEXTAREA)$/.test(parent.tagName)) continue;
+      // Names and saved table data stay exactly as entered.
+      if (parent.closest('tbody') && !parent.closest('button,a,.badge')) continue;
+      nodes.push(walker.currentNode);
+    }
+    nodes.forEach(function (n) { n.nodeValue = simple(n.nodeValue); });
+    document.querySelectorAll('input[placeholder]').forEach(function (el) { el.placeholder = simple(el.placeholder); });
+    document.querySelectorAll('.field input,.field select,.field textarea').forEach(function (el) {
+      var field = el.closest('.field');
+      var hint = hints[el.name];
+      if (field && hint && !field.querySelector('.field-help')) {
+        var small = document.createElement('small'); small.className = 'field-help'; small.textContent = hint; field.appendChild(small);
+        if (!el.placeholder && /Example:/.test(hint)) el.placeholder = hint.replace(/^.*Example:\s*/,'');
+      }
+      el.addEventListener('invalid', function () {
+        var label = field && field.querySelector('label') ? field.querySelector('label').textContent.replace('*','').trim() : 'Ye';
+        el.setCustomValidity(el.validity.valueMissing ? label + ' bharna zaroori hai.' :
+          el.type === 'email' ? 'Email sahi likho. Example: naam@example.com' :
+          el.type === 'number' ? label + ' me sirf number likho.' : label + ' phir se dekho, kuch galat hai.');
+      });
+      el.addEventListener('input', function () { el.setCustomValidity(''); });
+      el.addEventListener('change', function () { el.setCustomValidity(''); });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
