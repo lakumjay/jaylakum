@@ -1,7 +1,7 @@
 <?php
 // Role-aware dashboards. Every number below comes from the live database.
 function dashStat(string $icon, string $label, string $value, string $sub, string $href): string {
-    return '<a class="kpi dash-stat" href="' . e($href) . '"><span class="dash-icon">' . $icon . '</span><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small><span class="dash-open">Open ›</span></a>';
+    return '<a class="kpi dash-stat" href="' . e($href) . '"><span class="dash-icon">' . uiIcon($icon) . '</span><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small><span class="dash-open">Kholo ›</span></a>';
 }
 function dashQuickActions(): void {
     $actions = [
@@ -13,7 +13,7 @@ function dashQuickActions(): void {
     $out = '';
     foreach ($actions as [$icon,$label,$sub,$href,$perm]) {
         if (!can($perm)) continue;
-        $out .= '<a class="quick-tile" href="' . e($href) . '"><span class="quick-icon">' . $icon . '</span><span><strong>' . e($label) . '</strong><small>' . e($sub) . '</small></span></a>';
+        $out .= '<a class="quick-tile" href="' . e($href) . '"><span class="quick-icon">' . uiIcon($icon) . '</span><span><strong>' . e($label) . '</strong><small>' . e($sub) . '</small></span></a>';
     }
     if ($out) echo '<section class="dash-section"><h2>Roz ka kaam, ek tap me</h2><div class="quick-grid">' . $out . '</div></section>';
 }
