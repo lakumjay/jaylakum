@@ -114,7 +114,11 @@ function pageStaff(): void {
     }
     requirePerm('staff.view');
     $search = trim((string)($_GET['q'] ?? ''));
-    $rows = q('SELECT * FROM staff WHERE tenant_id=? AND deleted_at IS NULL ' . ($search ? 'AND (name LIKE ? OR mobile LIKE ? OR staff_code LIKE ?)' : '') . ' ORDER BY id DESC LIMIT 50', $search ? [$tid, '%' . $search . '%', '%' . $search . '%', '%' . $search . '%'] : [$tid]);
+    $sw = 'tenant_id=? AND deleted_at IS NULL' . ($search ? ' AND (name LIKE ? OR mobile LIKE ? OR staff_code LIKE ?)' : '');
+    $sp = $search ? [$tid, '%' . $search . '%', '%' . $search . '%', '%' . $search . '%'] : [$tid];
+    $total = (int)(q1('SELECT COUNT(*) c FROM staff WHERE ' . $sw, $sp)['c'] ?? 0);
+    $pages = max(1, (int)ceil($total / 20)); $p = min($pages, max(1, (int)($_GET['p'] ?? 1)));
+    $rows = q('SELECT * FROM staff WHERE ' . $sw . ' ORDER BY id DESC LIMIT 20 OFFSET ' . (($p - 1) * 20), $sp);
     echo '<div class="pagehead"><div><h1>Staff & Teachers</h1><p class="muted">Staff add, role assign, subject/class assign, salary structure.</p></div>';
     if (can('staff.create')) echo '<a class="btn btn-primary" href="?page=staff&action=add">+ Add Staff</a>';
     echo '</div>';
@@ -127,4 +131,5 @@ function pageStaff(): void {
         echo '</td></tr>';
     }
     echo '</tbody></table></div>';
+    echo paginationLinks('staff', ['q' => $search], $p, $pages, $total);
 }
