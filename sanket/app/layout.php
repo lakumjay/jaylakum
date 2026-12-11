@@ -146,7 +146,7 @@ function renderHead(string $title): void {
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
-<link rel="stylesheet" href="assets/style.css?v=20261211d">
+<link rel="stylesheet" href="assets/style.css?v=20261211e">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -208,7 +208,7 @@ function renderLayout(string $title, string $page, callable $body): void {
     }
     echo '</div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>Internet band hai. Dekh sakte ho, par fees aur marks internet aane par hi save honge.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/app.js?v=20261211d"></script></body></html>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/app.js?v=20261211e"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
