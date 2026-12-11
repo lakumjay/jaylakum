@@ -1,8 +1,9 @@
 <?php
 // Auth: email / login ID + password. Tenant is resolved in the backend.
 // 5 wrong attempts = 15 minute lock.
-// Forgot password: OTP flow stub. No SMS gateway yet, so the demo OTP is shown
-// on screen (labelled DEMO) and also stored hashed in password_resets.
+// Forgot password: no SMS/email gateway is connected, so NO OTP is generated,
+// shown or stored, and there is no verify route to bypass. The class admin
+// resets the password. OTP can return only with a real delivery channel.
 // Safe tenant resolution without a class code:
 // - "admin" always resolves to the Sanket class admin (tenant code sanket),
 //   never to the platform super admin.
@@ -67,7 +68,7 @@ function pageLogin(): void {
         <button class="btn btn-primary" style="width:100%;justify-content:center">Login</button></form>
         <p style="text-align:center;margin-top:12px"><a href="?page=forgot">Forgot password?</a></p>
         <p class="muted small" style="text-align:center">Use the login ID and password given by your class.</p>
-    </div></div><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
+    </div></div><script src="assets/i18n.js?v=20261211l"></script><script src="assets/app.js?v=20261211l"></script></body></html>';
 }
 
 // Logout: destroy the session and go back to login.
@@ -77,53 +78,15 @@ function pageLogout(): void {
 }
 
 function pageForgot(): void {
-    $step = $_GET['step'] ?? 'request';
-    $msg = ''; $demoOtp = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === 'request') {
-        $loginId = trim((string)($_POST['login_id'] ?? ''));
-        $u = resolveLoginUser($loginId);
-        if (!$u || !empty($u['_ambiguous']) || empty($u['tenant_id'])) $msg = 'If the email / login ID matches, an OTP was generated.';
-        else {
-            $otp = (string)random_int(100000, 999999);
-            execSql('INSERT INTO password_resets (tenant_id, login_id, otp, expires_at) VALUES (?,?,?, DATE_ADD(NOW(), INTERVAL 5 MINUTE))',
-                [$u['tenant_id'], $u['login_id'], $otp]);
-            $demoOtp = $otp; // DEMO ONLY: shown because no SMS gateway is connected yet.
-            $msg = 'OTP generated. It is valid for 5 minutes, maximum 3 tries.';
-        }
-    }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $step === 'verify') {
-        $loginId = trim((string)($_POST['login_id'] ?? ''));
-        $otp = trim((string)($_POST['otp'] ?? ''));
-        $np = (string)($_POST['new_password'] ?? '');
-        $u = resolveLoginUser($loginId);
-        $reset = ($u && empty($u['_ambiguous']) && !empty($u['tenant_id'])) ? q1('SELECT * FROM password_resets WHERE login_id = ? AND tenant_id = ? AND used = 0 AND expires_at > NOW() ORDER BY id DESC LIMIT 1', [$u['login_id'], $u['tenant_id']]) : null;
-        if (!$reset) $msg = 'OTP expired or not found. Request a new one.';
-        elseif ((int)$reset['attempts'] >= 3) $msg = 'Too many wrong OTP tries. Request a new OTP.';
-        elseif ($reset['otp'] !== $otp) {
-            execSql('UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?', [$reset['id']]);
-            $msg = 'Wrong OTP. Try again.';
-        } elseif (strlen($np) < 8) $msg = 'New password must be at least 8 characters.';
-        else {
-            execSql('UPDATE password_resets SET used = 1 WHERE id = ?', [$reset['id']]);
-            execSql('UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE login_id = ? AND tenant_id = ?', [password_hash($np, PASSWORD_DEFAULT), $u['login_id'], $u['tenant_id']]);
-            flash('success', 'Password changed. Please login.');
-            header('Location: ?page=login'); exit;
-        }
-    }
+    // Deliberately no POST handling: without an SMS/email channel an OTP
+    // could only be shown on screen, which would let anyone take over an
+    // account. Old ?step=request / ?step=verify posts land here and do nothing.
     renderHead('Forgot password');
-    echo '<div class="loginwrap"><div class="card logincard"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><label class="lang-switch" title="Language"><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label></div><h1>Forgot password</h1><p class="muted">An OTP will be issued for your email or login ID. Demo mode shows the OTP on screen until an SMS gateway is connected.</p>';
-    if ($msg) echo '<div class="alert alert-info">' . e($msg) . '</div>';
-    if ($demoOtp) echo '<div class="alert alert-success">DEMO OTP: <strong>' . e($demoOtp) . '</strong> (valid 5 minutes)</div>';
-    echo '<form method="post" action="?page=forgot&step=request">
-        <div class="field"><label>Email / Login ID *</label><input name="login_id" required></div>
-        <button class="btn btn-primary">Send OTP</button></form>
-        <hr><h3>Verify OTP & set new password</h3>
-        <form method="post" action="?page=forgot&step=verify">
-        <div class="field"><label>Email / Login ID *</label><input name="login_id" required></div>
-        <div class="field"><label>OTP (6 digit) *</label><input name="otp" maxlength="6" required></div>
-        <div class="field"><label>New password (min 8) *</label><input type="password" name="new_password" required minlength="8"></div>
-        <button class="btn btn-primary">Reset password</button></form>
-        <p><a href="?page=login">← Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211k"></script><script src="assets/app.js?v=20261211k"></script></body></html>';
+    echo '<div class="loginwrap"><div class="card logincard"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><label class="lang-switch" title="Language"><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select></label></div><h1>Forgot password</h1>'
+        . '<div class="alert alert-info">For your safety, a password code is never shown on this screen.</div>'
+        . '<p>Please ask your class admin to reset your password, then change it after you login.</p>'
+        . '<p class="muted">OTP by SMS or email will start only after a delivery service is connected.</p>'
+        . '<p><a class="btn btn-primary" href="?page=login">Back to login</a></p></div></div><script src="assets/i18n.js?v=20261211l"></script><script src="assets/app.js?v=20261211l"></script></body></html>';
 }
 
 function pageProfile(): void {
