@@ -467,3 +467,49 @@ html[lang=gu] body{font-family:"Noto Sans Gujarati",-apple-system,BlinkMacSystem
 @media(max-width:640px){.topactions .iconbtn,.topactions .avatar{display:none}.lang-switch select{max-width:68px}}
 .card-title-icon{display:flex;align-items:center;gap:8px}.card-title-icon .btn-icon{color:#087F83;width:20px;height:20px;flex-basis:20px}
 .quickmenu a{display:flex;align-items:center;gap:8px}
+
+/* Compact professional actions (20261211i): Jay screenshot fix.
+   Old card rule turned the desktop Actions cell into a flex box and the
+   table-link colour overrode primary buttons, so Collect Fee was a big
+   two-line button with dark text. Amounts, dates and status never wrap. */
+.btn{min-height:38px;padding:7px 13px;font-size:13.5px;gap:6px;line-height:1.2;white-space:nowrap;text-decoration:none}
+.btn-sm{min-height:33px;padding:5px 10px;font-size:12.5px;border-radius:9px}
+.btn .btn-icon{width:16px;height:16px;flex:0 0 16px}
+.content a.btn,.content td a.btn,.content p a.btn{color:#16324F;text-decoration:none}
+.content a.btn-primary,.content td a.btn-primary,.content p a.btn-primary,.btn-primary{color:#fff}
+.content a.btn-danger,.content td a.btn-danger,.btn-danger{color:#fff;background:#D92D20}
+.content td{overflow-wrap:normal;word-break:normal}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{font-size:13.5px}
+th,td{padding:9px 10px}
+thead th{white-space:nowrap}
+.badge{white-space:nowrap;padding:3px 9px;font-size:11.5px;font-weight:700;line-height:1.35}
+td.cell-nowrap,.nowrap{white-space:nowrap}
+td.card-actions{white-space:nowrap}
+.smart-list.view-details td.card-actions{display:table-cell}
+.smart-list td.card-actions .btn{min-height:33px;white-space:nowrap}
+.smart-list td.card-actions form{display:inline-block;margin:0}
+.smart-list.view-grid td.card-actions{display:flex;flex-wrap:wrap;gap:6px;white-space:normal}
+.details-btn{min-height:38px;font-size:13px;border-radius:10px}
+.view-switch button{min-height:34px;padding:4px 12px;font-size:13px}
+.pagehead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.pagehead>div:last-child:not(:first-child){display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.content p:has(>.btn){display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.filters .btn{flex:0 0 auto}
+.field.full:has(>.btn){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.smart-list td input:not([type=checkbox]):not([type=radio]),.smart-list td select,.smart-list td textarea{min-height:40px;font-size:15px}
+.savebar .btn{min-height:44px}
+@media(max-width:760px){
+ .btn{min-height:40px;font-size:13.5px;white-space:nowrap;padding:7px 12px}
+ .btn-sm,.smart-list td.card-actions .btn{min-height:38px;font-size:13px;padding:6px 11px}
+ .pagehead .btn,.filters .btn{flex:0 1 auto}
+ .view-switch button{min-height:38px}
+ .smart-list.view-details td.card-actions{display:flex;flex-wrap:wrap;gap:6px;white-space:normal}
+ .savebar .btn{width:100%;min-height:47px;font-size:15px}
+ .logincard .btn-primary{min-height:46px}
+}
+@media(max-width:760px){
+ .topbar{min-height:52px}.iconbtn,.avatar{width:40px;height:40px;min-height:40px;flex-basis:40px}
+ .addbtn{height:40px;min-height:40px}.lang-switch{height:40px}.lang-switch select{height:40px}
+ .kpi strong,.dash-kpis .kpi strong{font-size:clamp(15px,4.7vw,18px);overflow-wrap:normal;white-space:nowrap}
+}
