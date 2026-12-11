@@ -187,9 +187,11 @@ function pageStudents(): void {
     if ($search) { $where .= ' AND (s.full_name LIKE ? OR s.admission_no LIKE ? OR s.parent_mobile LIKE ?)'; $params = array_merge($params, ['%' . $search . '%', '%' . $search . '%', '%' . $search . '%']); }
     if ($std) { $where .= ' AND s.standard_id=?'; $params[] = $std; }
     if ($batch) { $where .= ' AND s.batch_id=?'; $params[] = $batch; }
-    $rows = q('SELECT s.*, st.name AS std_name, b.name AS batch_name FROM students s LEFT JOIN standards st ON st.id=s.standard_id LEFT JOIN batches b ON b.id=s.batch_id WHERE ' . $where . ' ORDER BY s.id DESC LIMIT 50', $params);
+    $total = (int)(q1('SELECT COUNT(*) c FROM students s WHERE ' . $where, $params)['c'] ?? 0);
+    $pages = max(1, (int)ceil($total / 20)); $p = min($pages, max(1, (int)($_GET['p'] ?? 1)));
+    $rows = q('SELECT s.*, st.name AS std_name, b.name AS batch_name FROM students s LEFT JOIN standards st ON st.id=s.standard_id LEFT JOIN batches b ON b.id=s.batch_id WHERE ' . $where . ' ORDER BY s.id DESC LIMIT 20 OFFSET ' . (($p - 1) * 20), $params);
     echo '<div class="pagehead"><div><h1>Students</h1><p class="muted">Inquiry to admission, class assign, fee plan assign, login create.</p></div>';
-    if (can('students.create')) echo '<a class="btn btn-primary" href="?page=students&action=add">+ New Admission</a>';
+    if (can('students.create')) echo '<div><a class="btn" href="?page=student_import">Import from Excel</a> <a class="btn btn-primary" href="?page=students&action=add">+ New Admission</a></div>';
     echo '</div>';
     echo '<form class="filters" method="get"><input type="hidden" name="page" value="students">
         <input name="q" placeholder="Search name / admission no / mobile" value="' . e($search) . '">
@@ -204,4 +206,5 @@ function pageStudents(): void {
         echo '</td></tr>';
     }
     echo '</tbody></table></div>';
+    echo paginationLinks('students', ['q' => $search, 'std' => $std ?: '', 'batch' => $batch ?: ''], $p, $pages, $total);
 }
