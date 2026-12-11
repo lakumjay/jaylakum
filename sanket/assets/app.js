@@ -109,7 +109,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
     'Gross':'Poori salary','Net Pay':'Haath me dene wali salary','Deduction (Rs)':'Kaate hue paise (Rs)','Advance (Rs)':'Pehle diye paise (Rs)',
     'Bonus (Rs)':'Extra paise (Rs)','Mode':'Paise kaise mile','Type / Rate':'Salary kaise milegi','Daily wage':'Roz ke paise','Per lecture':'Har lecture ke paise',
     'Obtained marks':'Kitne marks mile','Total marks':'Poore marks','Passing marks':'Pass hone ke marks','Publish date':'Dikhane ki date',
-    'Assign date':'Dene ki date','Due date':'Aakhri date','Due':'Bacha hai','Expiry date':'Khatm hone ki date','Expiry':'Khatm hone ki date',
+    'Assign date':'Dene ki date','Due date':'Aakhri date','Due':'Aakhri date','Expiry date':'Khatm hone ki date','Expiry':'Khatm hone ki date',
     'Start date':'Shuru ki date','End date':'Khatm ki date','Start time':'Shuru ka time','End time':'Khatm ka time','Joining date':'Judne ki date',
     'Check in':'Aane ka time','Check out':'Jaane ka time','Session':'Subah ya shaam','Priority':'Kitna zaroori hai','Assigned to (staff)':'Kaam kisko diya',
     'Issue':'Kya kharab hai','Item':'Kaun si cheez','Cost (Rs)':'Kitna kharcha hua (Rs)','Venue':'Jagah','Place':'Jagah','Consent':'Parent ki haan',
@@ -216,6 +216,114 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
 })();
 
 
+// Smart phone UI: lists become compact Grid cards or full Details cards.
+// This is display only. The same table cells, inputs, buttons, form names and
+// submit routes stay in place, so fees, attendance and marks cannot lose data.
+(function () {
+  var KEY = 'sanket-list-view';
+  function savedView() {
+    try { var v = localStorage.getItem(KEY); if (v === 'grid' || v === 'details') return v; } catch (e) {}
+    return window.innerWidth <= 760 ? 'grid' : 'details';
+  }
+  function clean(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
+  function keyboard(el) {
+    var n = (el.name || '').toLowerCase();
+    if (n === 'q') { el.type = 'search'; el.setAttribute('enterkeyhint', 'search'); return; }
+    if (el.type !== 'text' && el.type !== '') return;
+    if (/mobile|phone|whatsapp/.test(n)) { el.type = 'tel'; el.inputMode = 'tel'; el.autocomplete = 'tel'; }
+    else if (/email/.test(n)) { el.type = 'email'; el.inputMode = 'email'; el.autocomplete = 'email'; }
+    else if (/otp|pin/.test(n)) { el.inputMode = 'numeric'; el.autocomplete = 'one-time-code'; }
+    else if (/amount|fee|price|cost|salary|wage|marks|discount|bonus|advance|deduction|rate|min_value|max_value/.test(n)) el.inputMode = 'decimal';
+    else if (/capacity|count|seats|rows|columns|limit|duration|sort/.test(n)) el.inputMode = 'numeric';
+    else if (/url|link/.test(n)) { el.type = 'url'; el.inputMode = 'url'; }
+  }
+  function listUI(wrap) {
+    if (wrap.dataset.smartList) return;
+    var table = wrap.querySelector('table');
+    var heads = table ? Array.from(table.querySelectorAll('thead th')) : [];
+    var rows = table ? Array.from(table.querySelectorAll('tbody tr')) : [];
+    if (!table || heads.length < 2 || !rows.length) return;
+    wrap.dataset.smartList = '1'; wrap.classList.add('smart-list');
+    var labels = heads.map(function (h) { return clean(h.textContent); });
+    var actionAt = labels.findIndex(function (x) { return /kya karna hai|actions?/i.test(x); });
+    var titleAt = labels.findIndex(function (x) { return /^(naam|student|teacher|name|title|rasid|class|batch|room|subject|exam|homework|suchna|notice|bench|time|date)$/i.test(x); });
+    if (titleAt < 0) titleAt = labels.findIndex(function (x) { return /naam|student|teacher|name|title|rasid|batch|room|subject|exam|topic|cheez/i.test(x); });
+    if (titleAt < 0 || titleAt === actionAt) titleAt = 0;
+    // Smart summary: name first, then money/status/date, not random columns.
+    var rank = labels.map(function (x, i) {
+      var s = 50;
+      if (/bacha|pending|pending hai/i.test(x)) s = 1;
+      else if (/haal|status/i.test(x)) s = 2;
+      else if (/paise|amount|fees|salary|marks/i.test(x)) s = 3;
+      else if (/aakhri date|due|date|time/i.test(x)) s = 4;
+      else if (/batch|std|class|mobile|type/i.test(x)) s = 5;
+      return [s, i];
+    }).filter(function (x) { return x[1] !== titleAt && x[1] !== actionAt; })
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var summary = rank.slice(0, 3).map(function (x) { return x[1]; });
+    var hasWork = !!table.querySelector('tbody input:not([type=hidden]),tbody select,tbody textarea');
+    if (hasWork) wrap.classList.add('work-list');
+    rows.forEach(function (row) {
+      var cells = Array.from(row.children);
+      cells.forEach(function (cell, i) {
+        cell.dataset.label = labels[i] || '';
+        if (!clean(cell.textContent) && !cell.querySelector('input,select,textarea,button,a,img')) cell.classList.add('card-empty');
+        if (i === titleAt) cell.classList.add('card-title');
+        else if (i === actionAt) cell.classList.add('card-actions');
+        else if (summary.indexOf(i) >= 0 || cell.querySelector('input:not([type=hidden]),select,textarea')) cell.classList.add('card-summary');
+        else cell.classList.add('card-extra');
+      });
+      var more = document.createElement('td');
+      more.className = 'card-more no-print';
+      more.innerHTML = '<button type="button" class="details-btn" aria-expanded="false">Details <span aria-hidden="true">›</span></button>';
+      row.appendChild(more);
+      more.querySelector('button').addEventListener('click', function () {
+        var open = row.classList.toggle('card-open');
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        this.innerHTML = open ? 'Band karo <span aria-hidden="true">‹</span>' : 'Details <span aria-hidden="true">›</span>';
+      });
+    });
+    var bar = document.createElement('div');
+    bar.className = 'list-tools no-print';
+    bar.innerHTML = '<span class="list-count">' + rows.length + ' item</span>' +
+      '<div class="view-switch" role="group" aria-label="List kaise dikhe">' +
+      '<button type="button" data-view="grid" aria-pressed="false">▦ Grid</button>' +
+      '<button type="button" data-view="details" aria-pressed="false">☰ Details</button></div>';
+    wrap.parentNode.insertBefore(bar, wrap);
+    function apply(view) {
+      wrap.classList.toggle('view-grid', view === 'grid');
+      wrap.classList.toggle('view-details', view === 'details');
+      bar.querySelectorAll('button').forEach(function (b) {
+        var on = b.dataset.view === view;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    wrap._sanketApplyView = apply;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-view]'); if (!b) return;
+      try { localStorage.setItem(KEY, b.dataset.view); } catch (err) {}
+      document.querySelectorAll('.smart-list').forEach(function (w) { if (w._sanketApplyView) w._sanketApplyView(b.dataset.view); });
+    });
+    apply(savedView());
+  }
+  function ready() {
+    document.querySelectorAll('input').forEach(keyboard);
+    document.querySelectorAll('.tablewrap').forEach(listUI);
+    // Long save forms: the real save button stays above the bottom menu.
+    document.querySelectorAll('form[method="post" i]').forEach(function (form) {
+      if (form.dataset.savebar || form.closest('.logincard')) return;
+      if (!form.querySelector('.formgrid,.smart-list,.field')) return;
+      var btn = form.querySelector('button.btn-primary:not([type=button])');
+      if (!btn || btn.closest('table')) return;
+      form.dataset.savebar = '1';
+      var bar = document.createElement('div'); bar.className = 'savebar no-print';
+      form.appendChild(bar); bar.appendChild(btn);
+    });
+  }
+  window.sanketPhoneUI = ready;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+
 // React SPA shell, honestly scoped: React controls in-app navigation and the
 // loading bar. PHP still renders each page and owns login, database and all
 // saves. Safe GET pages load without a full refresh; POST saves, print pages,
@@ -265,6 +373,7 @@ if (document.readyState !== 'loading') attCount(); else document.addEventListene
             var q = document.getElementById('quickmenu'); if (q) q.hidden = true;
             if (window.sanketEnhanceForms) window.sanketEnhanceForms();
             if (window.sanketSimpleLanguage) window.sanketSimpleLanguage();
+            if (window.sanketPhoneUI) window.sanketPhoneUI();
             attCount();
             window.scrollTo(0, 0);
           })
