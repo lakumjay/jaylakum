@@ -305,6 +305,11 @@ function pageSettings(): void {
             ['Subscription', 'Plan and expiry', '?page=subscriptions'],
         ];
         if (isSuperAdmin()) $tiles[] = ['Plans', 'SaaS plans', '?page=plans'];
+        if (isClassAdmin()) {
+            $tiles[] = ['Backup and Restore', 'Class data file, safe restore of missing records', '?page=backup'];
+            $tiles[] = ['Deleted Records', 'Bring back a deleted student, expense or batch', '?page=deleted'];
+            $tiles[] = ['Import Students', 'Many admissions from one Excel file', '?page=student_import'];
+        }
         echo '<div class="pagehead"><div><h1>Settings</h1><p class="muted">Grouped settings. Danger zone actions are separate and need confirmation.</p></div></div><div class="grid cards">';
         foreach ($tiles as [$t, $d, $link]) echo '<div class="card"><h2>' . e($t) . '</h2><p class="muted">' . e($d) . '</p><a class="btn" href="' . e($link) . '">Open →</a></div>';
         echo '</div><div class="card" style="margin-top:16px;border-color:var(--color-danger)"><h2>Danger zone</h2><p class="muted">Deleting a tenant or a class removes its data (soft delete: records are hidden, not wiped). Use the tenant list to suspend a class instead of deleting it.</p></div>';
