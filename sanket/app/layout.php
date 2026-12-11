@@ -100,7 +100,6 @@ function uiIcon(string $name): string {
 }
 function pageHelp(string $page): string {
     $help = [
-        'dashboard' => 'Yahan sirf aaj ka kaam hai. Attendance, fees, student ya naya admission, jo karna hai usi bade button ko dabao.',
         'masters' => 'Ye ek baar ki setting hai. Pehle saal, phir class, phir subject banao. Roz yahan aana zaroori nahi hai.',
         'batches' => 'Batch ka naam aur time likho. Example: Std 8 Morning, 7 se 9 baje.',
         'rooms' => 'Room aur bench ek baar likho. Baithne ki list banate time ye apne aap kaam aayega.',
@@ -146,7 +145,7 @@ function renderHead(string $title): void {
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
-<link rel="stylesheet" href="assets/style.css?v=20261211e">
+<link rel="stylesheet" href="assets/style.css?v=20261211f">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -202,13 +201,13 @@ function renderLayout(string $title, string $page, callable $body): void {
     foreach ($groups as $gname => $items) {
         $advanced = str_starts_with($gname, 'More') || str_starts_with($gname, 'Settings'); $visibleSlugs = array_column($items, 0); if ($advanced) echo '<details class="drawer-more"' . (in_array($page, $visibleSlugs, true) ? ' open' : '') . '><summary>' . e($gname) . '</summary>'; else echo '<h4>' . e($gname) . '</h4>';
         foreach ($items as [$slug, $label, $icon, $perm]) {
-            if (can($perm) || $slug === 'dashboard') echo '<a href="?page=' . $slug . '"' . ($page === $slug ? ' class="active"' : '') . '><span class="drawer-icon">' . uiIcon($slug) . '</span><span>' . e($label) . '</span></a>';
+            if (can($perm) || $slug === 'dashboard') echo '<a href="?page=' . $slug . '"' . ($page === $slug ? ' class="active"' : '') . '><span class="drawer-icon">' . uiIcon($slug) . '</span><span class="nav-label">' . e($label) . '</span></a>';
         }
         if ($advanced) echo '</details>';
     }
     echo '</div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>Internet band hai. Dekh sakte ho, par fees aur marks internet aane par hi save honge.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/app.js?v=20261211e"></script></body></html>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/app.js?v=20261211f"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
