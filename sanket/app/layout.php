@@ -93,6 +93,7 @@ function uiIcon(string $name): string {
       'more'=>'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
       'close'=>'<path d="m6 6 12 12M18 6 6 18"/>',
       'help'=>'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.7M12 17h.01"/>',
+      'logout'=>'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/>',
       'profile'=>'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
       'empty'=>'<path d="M3 13h5l2 3h4l2-3h5v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM5 4h14l2 9H3z"/>',
     ];
@@ -146,7 +147,7 @@ function renderHead(string $title): void {
 <link rel="icon" href="assets/icon.png">
 <title>' . e($title) . ' | Sanket Tuition Classes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211i">
+<link rel="stylesheet" href="assets/style.css?v=20261211j">
 </head><body>';
 }
 function renderLayout(string $title, string $page, callable $body): void {
@@ -169,7 +170,8 @@ function renderLayout(string $title, string $page, callable $body): void {
         }
         if ($advanced) echo '</details>';
     }
-    echo '</nav><div class="sidefoot"><a href="?page=profile">' . e($u['name'] ?? '') . ' · ' . e($u['role_name'] ?? '') . '</a><a href="?page=logout">Logout</a></div></aside>';
+    $profileSub = (($u['role_name'] ?? '') !== '' && ($u['role_name'] ?? '') !== ($u['name'] ?? '')) ? $u['role_name'] : 'My Profile';
+    echo '</nav><div class="sidefoot"><a class="side-profile" href="?page=profile"><span class="side-avatar">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</span><span class="side-user"><strong>' . e($u['name'] ?? '') . '</strong><small>' . e($profileSub) . '</small></span></a><a class="logout-btn" href="?page=logout">' . uiIcon('logout') . '<span>Logout</span></a></div></aside>';
     echo '<div class="main"><header class="topbar">
         <button class="iconbtn" onclick="document.getElementById(\'sidebar\').classList.toggle(\'open\')">' . uiIcon('menu') . '</button>
         <div class="crumb"><strong>' . e($title) . '</strong><span class="tenant-chip">' . e($u['tenant_name'] ?? 'Platform') . ' · ' . e($u['tenant_code'] ?? 'platform') . '</span></div>
@@ -183,7 +185,7 @@ function renderLayout(string $title, string $page, callable $body): void {
                 <a href="?page=notices&action=add">Add Notice</a>
             </div></div>
             <a class="iconbtn" href="?page=notifications" title="Messages" aria-label="Messages">' . uiIcon('notifications') . '</a>
-            <a class="avatar" href="?page=profile">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</a>
+            <a class="avatar" href="?page=profile" title="My Profile" aria-label="My Profile">' . e(substr($u['name'] ?? 'U', 0, 1)) . '</a>
         </div></header>';
     echo '<main class="content">';
     $f = getFlash();
@@ -206,9 +208,9 @@ function renderLayout(string $title, string $page, callable $body): void {
         }
         if ($advanced) echo '</details>';
     }
-    echo '</div></div>';
+    echo '</div><div class="drawer-foot"><a class="drawer-profile" href="?page=profile"><span class="drawer-icon">' . uiIcon('profile') . '</span><span class="nav-label">My Profile</span></a><a class="logout-btn" href="?page=logout">' . uiIcon('logout') . '<span>Logout</span></a></div></div>';
     echo '<div id="offlineBanner" class="offline" hidden>You are offline. You can view pages, but fees and marks will save only when the internet returns.</div>';
-    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211i"></script><script src="assets/app.js?v=20261211i"></script></body></html>';
+    echo '<div id="react-shell"></div><script src="assets/react.production.min.js?v=18.3.1"></script><script src="assets/react-dom.production.min.js?v=18.3.1"></script><script src="assets/i18n.js?v=20261211j"></script><script src="assets/app.js?v=20261211j"></script></body></html>';
 }
 function kpi(string $label, string $value, string $sub = ''): string {
     return '<div class="kpi"><span class="kpi-label">' . e($label) . '</span><strong>' . e($value) . '</strong><small>' . e($sub) . '</small></div>';
