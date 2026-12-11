@@ -6,10 +6,10 @@ function pageExams(): void {
     if ($action === 'marks' && ($eid = (int)($_GET['id'] ?? 0))) {
         requirePerm('exams.edit');
         $exam = q1('SELECT e.*, b.name AS batch_name, s.name AS subject_name FROM exams e LEFT JOIN batches b ON b.id=e.batch_id LEFT JOIN subjects s ON s.id=e.subject_id WHERE e.id=? AND e.tenant_id=? AND e.deleted_at IS NULL', [$eid, $tid]);
-        if (!$exam) { flash('error', 'Exam not found.'); header('Location: ?page=exams'); exit; }
+        if (!$exam) { flash('error', 'Exam nahi mila.'); header('Location: ?page=exams'); exit; }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             checkCsrf();
-            if ($exam['is_published']) { flash('error', 'Published exam marks cannot be edited. Unpublish first.'); }
+            if ($exam['is_published']) { flash('error', 'Result dikh chuka hai. Marks badalne se pehle result chhupao.'); }
             else {
                 foreach ((array)($_POST['marks'] ?? []) as $sid => $m) {
                     $absent = !empty($_POST['absent'][$sid]);
