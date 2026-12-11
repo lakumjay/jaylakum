@@ -376,3 +376,86 @@ a:active,button:active,summary:active{opacity:.72}
  .dash-top h1{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+
+/* Smart phone-first UI (20261211g): less scroll, Grid/Details cards, no cut. */
+html,body{max-width:100%;overflow-x:hidden}
+.content,.content *{min-width:0}
+.content p,.content h1,.content h2,.content h3,.content li,.content td,.content label{overflow-wrap:anywhere}
+.content img,.content video{max-width:100%;height:auto}
+.list-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.list-count{font-size:12.5px;font-weight:600;color:#6E6E73}
+.view-switch{display:flex;gap:2px;padding:2px;background:rgba(118,118,128,.14);border-radius:11px}
+.view-switch button{min-height:36px;border:0;border-radius:9px;padding:5px 13px;background:transparent;color:#3A3A3C;font:600 13.5px var(--font-body);cursor:pointer}
+.view-switch button.active{background:#fff;color:#065F63;box-shadow:0 1px 5px rgba(0,0,0,.13)}
+.smart-list.view-grid{background:transparent;box-shadow:none;overflow:visible;border-radius:0}
+.smart-list.view-grid table,.smart-list.view-grid tbody{display:block}
+.smart-list.view-grid thead{display:none}
+.smart-list.view-grid tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.smart-list.view-grid tr{display:flex;flex-direction:column;gap:5px;background:#fff;border-radius:16px;padding:13px;box-shadow:var(--shadow-card)}
+.smart-list.view-grid td{display:block;border:0;padding:0;font-size:13.5px;line-height:1.35}
+.smart-list.view-grid td.card-title{order:-2;font-size:15.5px;font-weight:700;color:#16324F;line-height:1.25}
+.smart-list.view-grid td:not(.card-title):not(.card-actions):not(.card-more)::before{content:attr(data-label);display:block;font-size:10px;font-weight:650;letter-spacing:.02em;color:#8E8E93;margin-bottom:1px}
+.smart-list.view-grid tr:not(.card-open) td.card-extra,.smart-list.view-grid tr:not(.card-open) td.card-actions{display:none}
+.smart-list.view-grid tr.card-open{grid-column:1/-1;outline:2px solid rgba(8,127,131,.35)}
+.smart-list td.card-more{order:99;margin-top:4px}
+.details-btn{width:100%;min-height:44px;border:0;border-radius:11px;background:#E5F1F1;color:#065F63;font:700 13.5px var(--font-body);cursor:pointer}
+.details-btn span{font-size:17px;line-height:0}
+.smart-list td.card-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.smart-list td.card-actions .btn{min-height:44px;white-space:normal;text-align:center}
+.smart-list td input:not([type=checkbox]):not([type=radio]),.smart-list td select,.smart-list td textarea{width:100%;max-width:100%;min-height:44px;border:1px solid #DCDCE1;border-radius:11px;background:#fff;padding:7px 10px;font:400 16px var(--font-body)}
+.smart-list td input[type=checkbox],.smart-list td input[type=radio]{width:24px;height:24px}
+.smart-list.view-details td.card-more{display:none}
+.savebar{margin-top:12px}
+@media(max-width:900px){.smart-list.view-grid tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ /* Nothing is clipped: names and headings wrap instead of ellipsis. */
+ .crumb strong,.navitem>.nav-label,.drawer-body a>.nav-label,.navgroup,.nav-more summary,.brand strong,.brand small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ .navitem{height:auto;min-height:44px;overflow:visible}.drawer-body a{overflow:visible}
+ .topbar{min-height:56px}.crumb strong{font-size:15.5px;line-height:1.15;display:block}
+ .iconbtn,.avatar{width:44px;height:44px;min-height:44px;flex:0 0 44px}
+ .addbtn{height:44px;min-height:44px;min-width:68px}
+ .topactions{gap:5px}
+ .content{padding:12px 11px calc(92px + env(safe-area-inset-bottom))}
+ .btn,.btn-sm{min-height:44px;white-space:normal;text-align:center;line-height:1.2}
+ .pagehead{gap:9px}.pagehead>div{flex:1 1 100%}.pagehead .btn{flex:1 1 auto}
+ .pagehelp{font-size:13px;padding:10px 11px}
+ .filters{gap:7px;padding:8px}
+ .filters input,.filters select{flex:1 1 132px;min-width:0;min-height:46px;font-size:16px}
+ .filters .btn{flex:1 1 auto}
+ .formgrid{grid-template-columns:minmax(0,1fr)}
+ .field input,.field select,.field textarea{height:48px;font-size:16px}
+ .field textarea{height:auto;min-height:88px}
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .bar-row{grid-template-columns:58px minmax(0,1fr) 54px;gap:7px}
+ .mini-row{gap:8px}.mini-row b{white-space:normal;text-align:right;overflow-wrap:anywhere}
+ .view-switch button{min-height:44px;padding:5px 12px}
+ .smart-list.view-grid tbody{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .smart-list.view-grid tr{padding:11px;border-radius:15px}
+ /* Details on phone is a full card list, never a sideways table. */
+ .smart-list.view-details{background:transparent;box-shadow:none;overflow:visible;border-radius:0}
+ .smart-list.view-details table,.smart-list.view-details tbody{display:block}
+ .smart-list.view-details thead{display:none}
+ .smart-list.view-details tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .smart-list.view-details tr{display:flex;flex-direction:column;gap:7px;background:#fff;border-radius:16px;padding:13px;box-shadow:var(--shadow-card)}
+ .smart-list.view-details td{display:block;border:0;border-bottom:1px solid #F0F0F3;padding:0 0 7px;font-size:14px}
+ .smart-list.view-details td.card-title{order:-2;font-size:16px;font-weight:700;color:#16324F}
+ .smart-list.view-details td:not(.card-title):not(.card-actions)::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:650;color:#8E8E93;margin-bottom:2px}
+ .smart-list.view-details td.card-actions{border:0;padding-bottom:0}
+ .card .smart-list{margin:0 -3px}
+ .savebar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:20;padding:7px;background:rgba(250,250,252,.9);border:1px solid rgba(60,60,67,.12);border-radius:16px;box-shadow:0 8px 24px rgba(16,36,58,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .savebar .btn{width:100%;min-height:50px;font-size:15.5px}
+ .bottomnav a{min-height:54px;min-width:0}
+ .bottomnav a span{font-size:10px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+ .drawer-head button{width:44px;height:44px}
+ .quickmenu{max-width:calc(100vw - 20px)}
+ .empty{padding:30px 14px}
+}
+@media(max-width:380px){
+ .smart-list.view-grid tbody{gap:7px}.smart-list.view-grid tr{padding:10px}
+ .feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .kpis,.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .addbtn{min-width:62px;padding:0 9px}
+}
+@media print{.list-tools,.card-more,.savebar{display:none!important}.smart-list table{display:table!important}.smart-list thead{display:table-header-group!important}.smart-list tbody{display:table-row-group!important}.smart-list tr{display:table-row!important}.smart-list td{display:table-cell!important}}
+.smart-list.view-grid td.card-empty{display:none}
+@media(max-width:760px){.smart-list.view-details td.card-empty{display:none}}
