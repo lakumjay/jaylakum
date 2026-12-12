@@ -1,0 +1,8 @@
+# Runtime files. These are written on the server and must never be tracked:
+# a tracked runtime file blocks the cPanel git auto pull.
+config.local.php
+install.lock
+uploads/*
+*.log
+*.sql.gz
+.DS_Store
